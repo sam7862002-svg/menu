@@ -6,7 +6,7 @@
   <title>Pre-Order Menu</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Roboto, sans-serif; }
-    body { background: #0f172a; color: #f8fafc; min-height: 100vh; padding-bottom: 115px; }
+    body { background: #0f172a; color: #f8fafc; min-height: 100vh; padding-bottom: 118px; }
 
     header {
       background: linear-gradient(90deg, #0f172a, #1e293b);
@@ -25,7 +25,6 @@
     .sec-card { background: #1e293b; border: 1.5px solid #334155; border-radius: 12px; padding: 12px; }
     .sec-title { font-size: 12px; font-weight: 900; color: #94a3b8; margin-bottom: 8px; }
 
-    /* Top Category Bar (No ALL) */
     .cat-grid { display: flex; gap: 8px; flex-wrap: wrap; }
     .cat-btn {
       padding: 10px 16px; border-radius: 9px; border: 2px solid #fbbf24;
@@ -34,24 +33,21 @@
     }
     .cat-btn.active { background: linear-gradient(135deg, #06b6d4, #2563eb); border-color: #fff; }
 
-    /* Item Cards Grid */
     .items-grid {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px;
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 10px;
     }
     .item-card {
       background: #0f172a; border: 1.5px solid #334155; border-radius: 11px;
-      padding: 10px; cursor: pointer; display: flex; flex-direction: column; gap: 6px;
+      padding: 11px; cursor: pointer; display: flex; flex-direction: column; gap: 5px;
       transition: transform 0.12s ease, border-color 0.12s ease;
     }
     .item-card:hover { border-color: #38bdf8; transform: translateY(-1px); }
-    .item-img { width: 100%; height: 95px; object-fit: cover; border-radius: 8px; border: 1px solid #1e293b; }
-    .item-title { font-size: 13.5px; font-weight: 900; color: #fff; }
-    .item-ar { font-size: 12px; color: #fde047; font-weight: 800; }
-    .item-pr { font-size: 13px; color: #4ade80; font-weight: 900; margin-top: auto; }
+    .item-title { font-size: 14px; font-weight: 900; color: #fff; }
+    .item-sub { font-size: 12px; color: #fde047; font-weight: 800; }
+    .item-pr { font-size: 13.5px; color: #4ade80; font-weight: 900; margin-top: 4px; }
     .old-p { text-decoration: line-through; color: #94a3b8; font-size: 11px; margin-left: 4px; }
     .off-tag { background: #78350f; color: #fde047; padding: 1px 5px; border-radius: 4px; font-size: 10px; margin-left: 4px; }
 
-    /* Bottom Bar */
     .cart-bar {
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
       background: #0f172a; border-top: 2px solid #10b981;
@@ -72,7 +68,6 @@
       padding: 9px 15px; border-radius: 9px; font-size: 13px; font-weight: 900; cursor: pointer;
     }
 
-    /* Modals */
     .modal {
       display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.78);
       z-index: 60; justify-content: center; align-items: center; padding: 12px;
@@ -148,7 +143,6 @@
     </div>
   </div>
 
-  <!-- POPUP 1: SIZE SELECTION FOR SELECTED ITEM CARD -->
   <div class="modal" id="sizeModal">
     <div class="modal-box">
       <div class="modal-head">
@@ -159,7 +153,6 @@
     </div>
   </div>
 
-  <!-- POPUP 2: CART & BILL DETAILS -->
   <div class="modal" id="cartModal">
     <div class="modal-box">
       <div class="modal-head">
@@ -169,7 +162,7 @@
 
       <div id="cartTableWrap"></div>
 
-      <div class="row-2" style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
         <div>
           <label class="lbl" id="lblCustName">Customer Name / الاسم</label>
           <input type="text" id="inpCustName" class="inp" placeholder="e.g. Ali" />
@@ -226,7 +219,7 @@
       let uiLang = 'en';
       let shop = { shop_name: 'PRE-ORDER MENU', shop_name_ar: '', wa_phone: '', shop_phone: '', vat_number: '' };
       let allItems = [];
-      let selectedCat = '';
+      let selectedCatKey = '';
       let cart = [];
 
       function headers() {
@@ -313,9 +306,26 @@
         updateTotalsUI();
       }
 
-      function renderCategories() {
+      function getCategoriesMap() {
         const avail = allItems.filter(isAvailableNow);
-        const cats = [...new Set(avail.map(i => (i.category || '').trim().toUpperCase()).filter(Boolean))];
+        const map = new Map();
+        avail.forEach(i => {
+          const en = String(i.category || '').trim().toUpperCase();
+          const ar = String(i.category_ar || '').trim();
+          const key = en || ar;
+          if (!key) return;
+          if (!map.has(key)) {
+            map.set(key, { key, en: en || ar, ar: ar || en });
+          } else {
+            const cur = map.get(key);
+            if (ar && !cur.ar) cur.ar = ar;
+          }
+        });
+        return Array.from(map.values());
+      }
+
+      function renderCategories() {
+        const cats = getCategoriesMap();
         const grid = document.getElementById('catsGrid');
         grid.innerHTML = '';
 
@@ -325,17 +335,17 @@
           return;
         }
 
-        if (!selectedCat || !cats.includes(selectedCat)) {
-          selectedCat = cats[0];
+        if (!selectedCatKey || !cats.some(c => c.key === selectedCatKey)) {
+          selectedCatKey = cats[0].key;
         }
 
         cats.forEach(c => {
           const btn = document.createElement('button');
           btn.type = 'button';
-          btn.className = 'cat-btn' + (selectedCat === c ? ' active' : '');
-          btn.innerText = c;
+          btn.className = 'cat-btn' + (selectedCatKey === c.key ? ' active' : '');
+          btn.innerText = (uiLang === 'ar' && c.ar) ? c.ar : c.en;
           btn.addEventListener('click', () => {
-            selectedCat = c;
+            selectedCatKey = c.key;
             renderCategories();
             renderItemCards();
           });
@@ -346,29 +356,32 @@
       }
 
       function esc(s) {
-        return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        return String(s || '').replace(/&/g, '&').replace(/</g, '<').replace(/>/g, '>');
       }
 
       function renderItemCards() {
         const grid = document.getElementById('itemsGrid');
         grid.innerHTML = '';
-        const list = allItems.filter(i => isAvailableNow(i) && (i.category || '').trim().toUpperCase() === selectedCat);
+        const list = allItems.filter(i => {
+          if (!isAvailableNow(i)) return false;
+          const k = String(i.category || '').trim().toUpperCase() || String(i.category_ar || '').trim();
+          return k === selectedCatKey;
+        });
 
         list.forEach(it => {
           const card = document.createElement('div');
           card.className = 'item-card';
 
-          const mainN = uiLang === 'ar' && it.name_ar ? it.name_ar : it.name_en;
-          const subN = uiLang === 'ar' ? it.name_en : (it.name_ar || '');
+          const mainN = (uiLang === 'ar' && it.name_ar) ? it.name_ar : it.name_en;
+          const subN = (uiLang === 'ar') ? it.name_en : (it.name_ar || '');
           const off = parseFloat(it.offer_percent) || 0;
           const vars = Array.isArray(it.variants) ? it.variants : [];
           const rawStart = vars.length > 0 ? (parseFloat(vars[0].price) || 0) : (parseFloat(it.price) || 0);
           const netStart = netUnitPrice(rawStart, off);
 
           card.innerHTML =
-            (it.image_url ? '<img src="' + it.image_url + '" class="item-img" />' : '') +
             '<div class="item-title">' + esc(mainN) + '</div>' +
-            (subN ? '<div class="item-ar">' + esc(subN) + '</div>' : '') +
+            (subN ? '<div class="item-sub">' + esc(subN) + '</div>' : '') +
             '<div class="item-pr">' + netStart.toFixed(2) + ' SAR' +
               (off > 0 ? '<span class="old-p">' + rawStart.toFixed(2) + '</span><span class="off-tag">' + off + '%</span>' : '') +
             '</div>';
@@ -380,7 +393,7 @@
 
       function openSizePopup(it) {
         const listEl = document.getElementById('sizeChoicesList');
-        const titleN = uiLang === 'ar' && it.name_ar ? it.name_ar : it.name_en;
+        const titleN = (uiLang === 'ar' && it.name_ar) ? it.name_ar : it.name_en;
         document.getElementById('sizeModalTitle').innerText = titleN;
         listEl.innerHTML = '';
 
@@ -515,7 +528,7 @@
         if (!cart.length) return;
         const phone = (shop.wa_phone || '').replace(/\D/g, '');
         if (!phone) {
-          alert('Shop WhatsApp number is not set in menu.html.');
+          alert('Shop WhatsApp number is not set.');
           return;
         }
 
@@ -554,7 +567,6 @@
         const waUrl = 'https://wa.me/' + phone + '?text=' + encodeURIComponent(lines.join('\n'));
         window.open(waUrl, '_blank');
 
-        // Clear cart automatically after sending order
         cart = [];
         document.getElementById('inpCustName').value = '';
         document.getElementById('inpCustPhone').value = '';
