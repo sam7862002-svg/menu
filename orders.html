@@ -7,34 +7,58 @@
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Roboto, sans-serif; }
     body { background: #0f172a; color: #f8fafc; min-height: 100vh; padding: 14px; }
-    .wrap { max-width: 1140px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+    .wrap { max-width: 1160px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
 
     header {
       background: #1e293b; border: 1.5px solid #475569; border-radius: 12px;
       padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
     }
     header h1 { font-size: 16.5px; font-weight: 900; color: #38bdf8; }
+    header p { font-size: 11.5px; color: #94a3b8; margin-top: 2px; }
+
     .btn {
       padding: 8px 12px; border-radius: 8px; border: 1.5px solid #475569;
       background: #0f172a; color: #fff; font-size: 12px; font-weight: 800; cursor: pointer;
     }
+    .btn:hover { background: #334155; }
     .btn-blue { background: #2563eb; border-color: #93c5fd; }
     .btn-green { background: #16a34a; border-color: #86efac; }
-    .btn-amber { background: #d97706; border-color: #fde68a; }
+    .btn-red { background: #dc2626; border-color: #fca5a5; }
 
     .grid-2 { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 14px; }
     @media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } }
 
     .card { background: #1e293b; border: 1.5px solid #334155; border-radius: 12px; padding: 14px; }
+    .sec-title { font-size: 13.5px; font-weight: 900; color: #fde047; margin-bottom: 10px; }
+
     .ord-row {
       background: #0f172a; border: 1.5px solid #334155; border-radius: 10px;
       padding: 10px 12px; margin-bottom: 8px; cursor: pointer;
       display: flex; justify-content: space-between; align-items: center; gap: 10px;
     }
     .ord-row.selected { border-color: #38bdf8; background: #132238; }
-    .st-pending { background: #78350f; color: #fde047; padding: 2px 7px; border-radius: 5px; font-size: 10.5px; font-weight: 900; }
-    .st-printed { background: #064e3b; color: #6ee7b7; padding: 2px 7px; border-radius: 5px; font-size: 10.5px; font-weight: 900; }
 
+    .badge-verified {
+      background: #064e3b; color: #6ee7b7; border: 1px solid #34d399;
+      padding: 2px 7px; border-radius: 5px; font-size: 10px; font-weight: 900; margin-left: 6px;
+    }
+    .badge-new {
+      background: #78350f; color: #fde047; border: 1px solid #fbbf24;
+      padding: 2px 7px; border-radius: 5px; font-size: 10px; font-weight: 900; margin-left: 6px;
+    }
+
+    .verify-box {
+      background: #0f172a; border: 1px solid #334155; border-radius: 10px;
+      padding: 10px; margin-bottom: 12px;
+    }
+    .verify-grid { display: grid; grid-template-columns: 1fr 1fr auto; gap: 6px; margin-top: 6px; }
+    @media (max-width: 560px) { .verify-grid { grid-template-columns: 1fr; } }
+    .inp {
+      width: 100%; padding: 7px 9px; border-radius: 7px; border: 1.5px solid #475569;
+      background: #1e293b; color: #fff; font-size: 12px; font-weight: 800;
+    }
+
+    /* 80mm Thermal Invoice Sheet */
     .thermal-sheet {
       width: 80mm; max-width: 100%; margin: 0 auto;
       background: #ffffff; color: #000000; padding: 8px 10px;
@@ -64,28 +88,42 @@
     <header class="no-print">
       <div>
         <h1>Pre-Order Bills (80mm Thermal Invoice)</h1>
+        <p>Auto-deletes and clears bill after printing • Verified customer check</p>
       </div>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <button type="button" class="btn btn-blue" id="btnRefresh">Refresh Orders</button>
-        <button type="button" class="btn btn-green" id="btnPrint80">Print 80mm Invoice</button>
-        <button type="button" class="btn btn-amber" id="btnMarkPrinted">Mark Printed</button>
+        <button type="button" class="btn btn-blue" id="btnRefresh">Refresh</button>
+        <button type="button" class="btn btn-green" id="btnPrintAndDelete">Print 80mm & Clear</button>
+        <button type="button" class="btn btn-red" id="btnDeleteOnly">Delete Order</button>
       </div>
     </header>
 
     <div class="grid-2">
+      <!-- LEFT: INCOMING ORDERS + VERIFIED CUSTOMER SAVE -->
       <div class="card no-print">
-        <div style="font-size:13.5px; font-weight:900; color:#fde047; margin-bottom:10px;">
-          Incoming Orders (<span id="ordCount">0</span>)
+        <div class="verify-box">
+          <div style="font-size:11.5px; font-weight:900; color:#38bdf8;">
+            Save / Verify Customer in Supabase (<span id="verifiedCount">0</span> Saved)
+          </div>
+          <div class="verify-grid">
+            <input type="text" id="inpVerName" class="inp" placeholder="Customer Name / الاسم" />
+            <input type="tel" id="inpVerPhone" class="inp" placeholder="Mobile (e.g. 05XXXXXXXX)" />
+            <button type="button" class="btn btn-green" id="btnSaveVerified">Save Verified</button>
+          </div>
+        </div>
+
+        <div class="sec-title">
+          Pending Orders (<span id="ordCount">0</span>)
         </div>
         <div id="ordersList"></div>
       </div>
 
+      <!-- RIGHT: 80MM THERMAL INVOICE PREVIEW -->
       <div class="card">
-        <div style="font-size:13.5px; font-weight:900; color:#38bdf8; margin-bottom:10px;" class="no-print">
+        <div class="sec-title no-print" style="color:#38bdf8;">
           80mm Invoice Preview
         </div>
         <div class="thermal-sheet" id="invoiceSheet">
-          <div class="t-center" style="color:#555; padding:20px 6px;">Select an order to view 80mm invoice</div>
+          <div class="t-center" style="color:#555; padding:20px 6px;">No pending orders</div>
         </div>
       </div>
     </div>
@@ -97,23 +135,41 @@
       const SB_KEY = "sb_publishable_TNhOZnpYuthYHmSJSlyhaw_R6RS1jcY";
 
       let shop = { shop_name: 'PRE-ORDER INVOICE', shop_name_ar: '', shop_phone: '', vat_number: '' };
+      let verifiedMap = new Map();
       let orders = [];
       let selectedOrderId = null;
+      let pendingDeleteAfterPrintId = null;
 
       function headers() {
         return {
           'apikey': SB_KEY,
           'Authorization': 'Bearer ' + SB_KEY,
-          'Content-Type': 'application/json'
+          'Content-Type': 'application/json',
+          'Prefer': 'return=representation'
         };
       }
 
-      async function loadOrders() {
+      // Normalize Saudi/local phone numbers to last 9 digits for reliable matching
+      function normalizePhoneKey(raw) {
+        const digits = String(raw || '').replace(/\D/g, '');
+        if (!digits) return '';
+        return digits.length >= 9 ? digits.slice(-9) : digits;
+      }
+
+      function findVerifiedCustomer(rawPhone) {
+        const key = normalizePhoneKey(rawPhone);
+        if (!key) return null;
+        return verifiedMap.get(key) || null;
+      }
+
+      async function loadAll() {
         try {
-          const [sRes, oRes] = await Promise.all([
+          const [sRes, cRes, oRes] = await Promise.all([
             fetch(SB_URL + '/rest/v1/wa_menu_settings?id=eq.1', { headers: headers() }),
-            fetch(SB_URL + '/rest/v1/wa_orders?order=id.desc&limit=100', { headers: headers() })
+            fetch(SB_URL + '/rest/v1/wa_customers?select=*', { headers: headers() }),
+            fetch(SB_URL + '/rest/v1/wa_orders?order=id.asc&limit=100', { headers: headers() })
           ]);
+
           const sJson = await sRes.json();
           if (Array.isArray(sJson) && sJson[0]) {
             shop = {
@@ -123,13 +179,65 @@
               vat_number: sJson[0].vat_number || ''
             };
           }
+
+          verifiedMap.clear();
+          const cJson = await cRes.json();
+          if (Array.isArray(cJson)) {
+            cJson.forEach(c => {
+              const k = normalizePhoneKey(c.phone_key || c.phone_display);
+              if (k) verifiedMap.set(k, c);
+            });
+          }
+          document.getElementById('verifiedCount').innerText = String(verifiedMap.size);
+
           const oJson = await oRes.json();
           orders = Array.isArray(oJson) ? oJson : [];
-          if (!selectedOrderId && orders.length > 0) selectedOrderId = orders[0].id;
+
+          if (!orders.some(x => Number(x.id) === Number(selectedOrderId))) {
+            selectedOrderId = orders.length > 0 ? orders[0].id : null;
+          }
+
+          syncVerifyInputsFromSelected();
           renderOrdersList();
           renderInvoiceSheet();
         } catch (e) {
           alert('Load error: ' + e.message);
+        }
+      }
+
+      function syncVerifyInputsFromSelected() {
+        const o = orders.find(x => Number(x.id) === Number(selectedOrderId));
+        if (!o) return;
+        const known = findVerifiedCustomer(o.customer_phone);
+        document.getElementById('inpVerName').value = known ? (known.customer_name || o.customer_name || '') : (o.customer_name || '');
+        document.getElementById('inpVerPhone').value = o.customer_phone || '';
+      }
+
+      async function saveVerifiedCustomer() {
+        const nameVal = (document.getElementById('inpVerName').value || '').trim();
+        const phoneRaw = (document.getElementById('inpVerPhone').value || '').trim();
+        const key = normalizePhoneKey(phoneRaw);
+
+        if (!nameVal || !key) {
+          alert('Please enter Customer Name and Mobile Number.');
+          return;
+        }
+
+        try {
+          const res = await fetch(SB_URL + '/rest/v1/wa_customers', {
+            method: 'POST',
+            headers: Object.assign({}, headers(), { 'Prefer': 'resolution=merge-duplicates,return=representation' }),
+            body: JSON.stringify({
+              phone_key: key,
+              customer_name: nameVal,
+              phone_display: phoneRaw
+            })
+          });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          await loadAll();
+          alert('Verified customer saved!');
+        } catch (e) {
+          alert('Save error: ' + e.message);
         }
       }
 
@@ -143,27 +251,34 @@
         box.innerHTML = '';
 
         if (!orders.length) {
-          box.innerHTML = '<div style="padding:14px; color:#94a3b8; font-size:12.5px;">No orders yet.</div>';
+          box.innerHTML = '<div style="padding:14px; color:#94a3b8; font-size:12.5px;">No pending orders.</div>';
           return;
         }
 
         orders.forEach(o => {
           const row = document.createElement('div');
           row.className = 'ord-row' + (Number(o.id) === Number(selectedOrderId) ? ' selected' : '');
-          const isPrinted = String(o.status || '').toUpperCase() === 'PRINTED';
+          const known = findVerifiedCustomer(o.customer_phone);
+          const displayName = known && known.customer_name
+            ? known.customer_name
+            : (o.customer_name || 'Guest');
+
+          const badgeHtml = known
+            ? '<span class="badge-verified">VERIFIED</span>'
+            : '<span class="badge-new">NEW</span>';
 
           row.innerHTML =
             '<div>' +
-              '<b>' + esc(o.customer_name || 'Guest') + '</b> <span style="color:#94a3b8; font-size:11px;">(' + esc(o.customer_phone || '-') + ')</span>' +
-              '<div style="font-size:11px; color:#38bdf8; margin-top:2px;">' + esc(o.order_type || 'DINE-IN') + (o.arrival_time ? ' • ' + esc(o.arrival_time) : '') + '</div>' +
+              '<b>' + esc(displayName) + '</b>' + badgeHtml +
+              '<div style="font-size:11px; color:#94a3b8; margin-top:2px;">' + esc(o.customer_phone || '-') + ' • ' + esc(o.order_type || 'DINE-IN') + (o.arrival_time ? ' • ' + esc(o.arrival_time) : '') + '</div>' +
             '</div>' +
             '<div style="text-align:right;">' +
               '<div style="color:#4ade80; font-weight:900; font-size:13px;">' + (parseFloat(o.grand_total) || 0).toFixed(2) + ' SAR</div>' +
-              '<span class="' + (isPrinted ? 'st-printed' : 'st-pending') + '">' + (isPrinted ? 'PRINTED' : 'PENDING') + '</span>' +
             '</div>';
 
           row.addEventListener('click', () => {
             selectedOrderId = o.id;
+            syncVerifyInputsFromSelected();
             renderOrdersList();
             renderInvoiceSheet();
           });
@@ -175,10 +290,12 @@
         const sheet = document.getElementById('invoiceSheet');
         const o = orders.find(x => Number(x.id) === Number(selectedOrderId));
         if (!o) {
-          sheet.innerHTML = '<div class="t-center" style="color:#555; padding:20px 6px;">Select an order to view 80mm invoice</div>';
+          sheet.innerHTML = '<div class="t-center" style="color:#555; padding:20px 6px;">No pending orders</div>';
           return;
         }
 
+        const known = findVerifiedCustomer(o.customer_phone);
+        const custTitle = (known && known.customer_name ? known.customer_name : (o.customer_name || 'Guest')) + (known ? ' [VERIFIED]' : '');
         const list = Array.isArray(o.items) ? o.items : [];
         const gross = parseFloat(o.grand_total) || list.reduce((s, i) => s + ((parseFloat(i.price) || 0) * (parseInt(i.qty, 10) || 1)), 0);
         const sub = parseFloat(o.subtotal) || (gross / 1.15);
@@ -207,7 +324,7 @@
             '<div style="font-size:11px; margin-top:2px;">INVOICE / فاتورة</div>' +
           '</div>' +
           '<div class="t-hr"></div>' +
-          '<div class="t-line"><span>Customer / الاسم:</span><span class="t-bold">' + esc(o.customer_name || 'Guest') + '</span></div>' +
+          '<div class="t-line"><span>Customer / الاسم:</span><span class="t-bold">' + esc(custTitle) + '</span></div>' +
           '<div class="t-line"><span>Mobile / الجوال:</span><span>' + esc(o.customer_phone || '-') + '</span></div>' +
           '<div class="t-line"><span>Type / النوع:</span><span>' + esc(o.order_type || 'DINE-IN') + '</span></div>' +
           (o.arrival_time ? '<div class="t-line"><span>Arrival / الوصول:</span><span>' + esc(o.arrival_time) + '</span></div>' : '') +
@@ -220,23 +337,58 @@
           (o.notes ? '<div class="t-hr"></div><div>Notes: ' + esc(o.notes) + '</div>' : '');
       }
 
-      async function markPrinted() {
-        if (!selectedOrderId) return;
+      async function deleteOrderById(orderId) {
+        if (!orderId) return;
         try {
-          await fetch(SB_URL + '/rest/v1/wa_orders?id=eq.' + selectedOrderId, {
-            method: 'PATCH',
-            headers: headers(),
-            body: JSON.stringify({ status: 'PRINTED' })
+          await fetch(SB_URL + '/rest/v1/wa_orders?id=eq.' + orderId, {
+            method: 'DELETE',
+            headers: headers()
           });
-          await loadOrders();
         } catch (_) {}
+
+        orders = orders.filter(x => Number(x.id) !== Number(orderId));
+        selectedOrderId = orders.length > 0 ? orders[0].id : null;
+        if (!selectedOrderId) {
+          document.getElementById('inpVerName').value = '';
+          document.getElementById('inpVerPhone').value = '';
+        } else {
+          syncVerifyInputsFromSelected();
+        }
+        renderOrdersList();
+        renderInvoiceSheet();
       }
 
-      document.getElementById('btnRefresh').addEventListener('click', loadOrders);
-      document.getElementById('btnPrint80').addEventListener('click', () => window.print());
-      document.getElementById('btnMarkPrinted').addEventListener('click', markPrinted);
+      function printAndAutoDelete() {
+        if (!selectedOrderId) {
+          alert('No order selected.');
+          return;
+        }
+        pendingDeleteAfterPrintId = selectedOrderId;
+        window.print();
+      }
 
-      window.addEventListener('DOMContentLoaded', loadOrders);
+      // Trigger auto-delete & clear immediately after print dialog closes
+      window.addEventListener('afterprint', async () => {
+        if (pendingDeleteAfterPrintId) {
+          const idToRemove = pendingDeleteAfterPrintId;
+          pendingDeleteAfterPrintId = null;
+          await deleteOrderById(idToRemove);
+        }
+      });
+
+      document.getElementById('btnRefresh').addEventListener('click', loadAll);
+      document.getElementById('btnSaveVerified').addEventListener('click', saveVerifiedCustomer);
+      document.getElementById('btnPrintAndDelete').addEventListener('click', printAndAutoDelete);
+      document.getElementById('btnDeleteOnly').addEventListener('click', async () => {
+        if (!selectedOrderId) return;
+        if (confirm('Delete selected order?')) {
+          await deleteOrderById(selectedOrderId);
+        }
+      });
+
+      // Auto-poll every 15 seconds for new incoming orders
+      setInterval(loadAll, 15000);
+      window.addEventListener('DOMContentLoaded', loadAll);
     })();
   </script>
 </body>
