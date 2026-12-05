@@ -3,22 +3,32 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Admin Menu Manager (Supabase)</title>
+  <title>Menu Admin (menu.html)</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Roboto, sans-serif; }
     body { background: #0f172a; color: #f8fafc; min-height: 100vh; padding: 14px; }
-    .wrap { max-width: 1160px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+    .wrap { max-width: 1180px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+
     header {
       background: #1e293b; border: 1.5px solid #475569; border-radius: 12px;
       padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
     }
     header h1 { font-size: 17px; font-weight: 900; color: #38bdf8; }
     header p { font-size: 12px; color: #94a3b8; margin-top: 2px; }
-    .status-pill { font-size: 11.5px; font-weight: 800; padding: 4px 10px; border-radius: 999px; background: #064e3b; color: #6ee7b7; border: 1px solid #34d399; }
+    .status-pill {
+      font-size: 11.5px; font-weight: 800; padding: 4px 10px; border-radius: 999px;
+      background: #064e3b; color: #6ee7b7; border: 1px solid #34d399;
+    }
+
     .grid-2 { display: grid; grid-template-columns: 1.05fr 1.25fr; gap: 14px; }
-    @media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } }
+    @media (max-width: 920px) { .grid-2 { grid-template-columns: 1fr; } }
+
     .card { background: #1e293b; border: 1.5px solid #334155; border-radius: 12px; padding: 14px; }
-    .card-title { font-size: 14px; font-weight: 900; color: #fde047; margin-bottom: 10px; padding-bottom: 6px; border-bottom: 1px solid #334155; }
+    .card-title {
+      font-size: 14px; font-weight: 900; color: #fde047;
+      margin-bottom: 10px; padding-bottom: 6px; border-bottom: 1px solid #334155;
+    }
+
     .lbl { display: block; font-size: 11.5px; font-weight: 800; color: #94a3b8; margin: 8px 0 4px; }
     .inp, .sel {
       width: 100%; padding: 8px 10px; border-radius: 8px; border: 1.5px solid #475569;
@@ -26,10 +36,12 @@
     }
     .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+
     .btn {
       padding: 8px 12px; border-radius: 8px; border: 1.5px solid #475569;
       background: #0f172a; color: #f8fafc; font-size: 12px; font-weight: 800; cursor: pointer;
     }
+    .btn:hover { background: #334155; }
     .btn-green { background: #16a34a; border-color: #86efac; color: #fff; }
     .btn-blue { background: #2563eb; border-color: #93c5fd; color: #fff; }
     .btn-amber { background: #d97706; border-color: #fde68a; color: #fff; }
@@ -40,21 +52,32 @@
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
       background: #0f172a; border: 1px dashed #475569; border-radius: 8px; padding: 8px; margin-top: 4px;
     }
+
     .sizes-box {
       background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 10px; margin-top: 10px;
     }
     .size-row {
       display: grid; grid-template-columns: 1.2fr 1.2fr 0.9fr 34px; gap: 6px; margin-bottom: 6px; align-items: center;
     }
-    .size-row input { padding: 6px 8px; border-radius: 6px; border: 1px solid #475569; background: #1e293b; color: #fff; font-size: 12px; font-weight: 800; }
-
-    .days-row { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 4px; }
-    .day-chip {
-      display: inline-flex; align-items: center; gap: 4px; padding: 5px 8px;
-      border-radius: 7px; border: 1px solid #475569; background: #0f172a; font-size: 11.5px; font-weight: 800; cursor: pointer;
+    .size-row input {
+      padding: 6px 8px; border-radius: 6px; border: 1px solid #475569;
+      background: #1e293b; color: #fff; font-size: 12px; font-weight: 800;
     }
 
-    .tbl-wrap { overflow-x: auto; max-height: 620px; }
+    .sched-box {
+      background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 10px; margin-top: 10px;
+    }
+    .all-day-row {
+      display: flex; align-items: center; gap: 8px; padding: 6px 8px;
+      background: #1e293b; border-radius: 8px; border: 1px solid #475569; cursor: pointer;
+    }
+    .days-row { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 6px; }
+    .day-chip {
+      display: inline-flex; align-items: center; gap: 4px; padding: 5px 8px;
+      border-radius: 7px; border: 1px solid #475569; background: #1e293b; font-size: 11.5px; font-weight: 800; cursor: pointer;
+    }
+
+    .tbl-wrap { overflow-x: auto; max-height: 680px; }
     table { width: 100%; border-collapse: collapse; font-size: 12px; }
     th { background: #0f172a; color: #94a3b8; padding: 8px; text-align: left; position: sticky; top: 0; }
     td { padding: 8px; border-bottom: 1px solid #334155; vertical-align: middle; }
@@ -68,44 +91,60 @@
   <div class="wrap">
     <header>
       <div>
-        <h1>⚙️ Pre-Order Menu Admin (Live Supabase Sync)</h1>
-        <p>Changes save directly to Supabase and update customer menu immediately</p>
+        <h1>⚙️ Pre-Order Menu Manager (menu.html)</h1>
+        <p>Live Supabase sync • Prices entered include 15% VAT (e.g. 11.50 SAR for 10 SAR base)</p>
       </div>
       <div style="display:flex; gap:8px; align-items:center;">
-        <span class="status-pill" id="syncBadge">Connected</span>
+        <span class="status-pill" id="syncBadge">Connecting...</span>
         <button type="button" class="btn" id="btnReload">🔄 Reload</button>
       </div>
     </header>
 
     <div class="grid-2">
+      <!-- LEFT: SHOP INFO & ITEM FORM -->
       <div style="display:flex; flex-direction:column; gap:14px;">
         <div class="card">
-          <div class="card-title">📱 Shop & WhatsApp Settings</div>
-          <label class="lbl">Shop / Restaurant Name</label>
-          <input type="text" id="cfgShopName" class="inp" placeholder="e.g. ALNASSR RESTAURANT" />
+          <div class="card-title">🏪 Shop, VAT &amp; WhatsApp Settings</div>
 
-          <label class="lbl">WhatsApp Number (Country code + number, e.g. 9665XXXXXXXX)</label>
-          <input type="text" id="cfgWaPhone" class="inp" placeholder="966500000000" />
+          <div class="row-2">
+            <div>
+              <label class="lbl">Shop Name (English)</label>
+              <input type="text" id="cfgShopName" class="inp" placeholder="e.g. ALNASSR RESTAURANT" />
+            </div>
+            <div>
+              <label class="lbl">Shop Name (Arabic — Auto)</label>
+              <div style="display:flex; gap:4px;">
+                <input type="text" id="cfgShopNameAr" class="inp" lang="ar" dir="rtl" style="direction:rtl;" placeholder="اسم المطعم" />
+                <button type="button" class="btn btn-blue" id="btnTrShop" title="Translate Shop Name">🌐</button>
+              </div>
+            </div>
+          </div>
 
-          <button type="button" class="btn btn-blue" style="margin-top:10px; width:100%;" id="btnSaveSettings">💾 Save Shop & WhatsApp</button>
+          <div class="row-3">
+            <div>
+              <label class="lbl">WhatsApp Order No.</label>
+              <input type="text" id="cfgWaPhone" class="inp" placeholder="9665XXXXXXXX" />
+            </div>
+            <div>
+              <label class="lbl">Shop Mobile No.</label>
+              <input type="text" id="cfgShopPhone" class="inp" placeholder="05XXXXXXXX / 012XXXXXXX" />
+            </div>
+            <div>
+              <label class="lbl">VAT Number (15%)</label>
+              <input type="text" id="cfgVatNo" class="inp" placeholder="3XXXXXXXXXXXXX003" />
+            </div>
+          </div>
+
+          <button type="button" class="btn btn-blue" style="margin-top:10px; width:100%;" id="btnSaveSettings">💾 Save Shop &amp; Bill Info</button>
         </div>
 
         <div class="card">
           <div class="card-title" id="formTitle">➕ Add / Edit Menu Item</div>
           <input type="hidden" id="editId" value="" />
 
-          <div class="row-2">
-            <div>
-              <label class="lbl">Main Category (e.g. Juice)</label>
-              <input type="text" id="inpCat" class="inp" list="catList" placeholder="Juice" />
-              <datalist id="catList"></datalist>
-            </div>
-            <div>
-              <label class="lbl">Sub-Category (e.g. Mango)</label>
-              <input type="text" id="inpSubCat" class="inp" list="subCatList" placeholder="Mango" />
-              <datalist id="subCatList"></datalist>
-            </div>
-          </div>
+          <label class="lbl">Category (e.g. JUICE, BROAST, GRILL)</label>
+          <input type="text" id="inpCat" class="inp" list="catList" placeholder="JUICE" />
+          <datalist id="catList"></datalist>
 
           <label class="lbl">Item Photo (Optional)</label>
           <input type="file" id="inpPhotoFile" accept="image/*" class="inp" />
@@ -115,8 +154,8 @@
             <button type="button" class="btn btn-red" id="btnRemovePhoto">✕ Remove</button>
           </div>
 
-          <label class="lbl">Item Name (English)</label>
-          <input type="text" id="inpNameEn" class="inp" placeholder="e.g. Mango Juice / Shawarma" autocomplete="off" />
+          <label class="lbl">Item Name (English — e.g. MANGO)</label>
+          <input type="text" id="inpNameEn" class="inp" placeholder="e.g. MANGO" autocomplete="off" />
 
           <label class="lbl">Item Name (Arabic — Auto Gulf/Saudi + Translate)</label>
           <div style="display:flex; gap:6px;">
@@ -127,7 +166,7 @@
 
           <div class="sizes-box">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
-              <b style="font-size:12.5px; color:#38bdf8;">📐 Sizes (Add/Delete Any Number)</b>
+              <b style="font-size:12.5px; color:#38bdf8;">📐 Sizes (Any Count — Auto Arabic)</b>
               <div style="display:flex; gap:5px; flex-wrap:wrap;">
                 <button type="button" class="btn btn-blue" style="padding:5px 8px; font-size:11px;" id="btnAdd4Sizes">+ Small/Med/Big/Gallon</button>
                 <button type="button" class="btn btn-green" style="padding:5px 8px; font-size:11px;" id="btnAddSize">+ Add Size</button>
@@ -138,8 +177,8 @@
 
           <div class="row-3">
             <div>
-              <label class="lbl">Base Price (SAR)</label>
-              <input type="number" step="0.01" id="inpPrice" class="inp" placeholder="0.00" />
+              <label class="lbl">Price (Inc. 15% VAT)</label>
+              <input type="number" step="0.01" id="inpPrice" class="inp" placeholder="11.50" />
             </div>
             <div>
               <label class="lbl">Offer Discount (%)</label>
@@ -154,46 +193,55 @@
             </div>
           </div>
 
-          <label class="lbl">Time Window (Optional — Leave empty for All Day)</label>
-          <div class="row-2">
-            <div>
-              <label class="lbl" style="margin-top:0;">From Time</label>
-              <input type="time" id="inpTimeFrom" class="inp" />
-            </div>
-            <div>
-              <label class="lbl" style="margin-top:0;">To Time</label>
-              <input type="time" id="inpTimeTo" class="inp" />
-            </div>
-          </div>
+          <div class="sched-box">
+            <label class="all-day-row">
+              <input type="checkbox" id="chkAllDay" checked />
+              <b style="font-size:12.5px; color:#fde047;">All Day (Every Day &amp; All Time)</b>
+            </label>
 
-          <label class="lbl">Available Days (Uncheck all for All Days)</label>
-          <div class="days-row" id="daysBox">
-            <label class="day-chip"><input type="checkbox" value="0" /> Sun</label>
-            <label class="day-chip"><input type="checkbox" value="1" /> Mon</label>
-            <label class="day-chip"><input type="checkbox" value="2" /> Tue</label>
-            <label class="day-chip"><input type="checkbox" value="3" /> Wed</label>
-            <label class="day-chip"><input type="checkbox" value="4" /> Thu</label>
-            <label class="day-chip"><input type="checkbox" value="5" /> Fri</label>
-            <label class="day-chip"><input type="checkbox" value="6" /> Sat</label>
+            <div id="customScheduleWrap" style="display:none; margin-top:8px;">
+              <div class="row-2">
+                <div>
+                  <label class="lbl" style="margin-top:0;">From Time</label>
+                  <input type="time" id="inpTimeFrom" class="inp" />
+                </div>
+                <div>
+                  <label class="lbl" style="margin-top:0;">To Time</label>
+                  <input type="time" id="inpTimeTo" class="inp" />
+                </div>
+              </div>
+
+              <label class="lbl">Specific Days (Uncheck all for All Days)</label>
+              <div class="days-row" id="daysBox">
+                <label class="day-chip"><input type="checkbox" value="0" /> Sun</label>
+                <label class="day-chip"><input type="checkbox" value="1" /> Mon</label>
+                <label class="day-chip"><input type="checkbox" value="2" /> Tue</label>
+                <label class="day-chip"><input type="checkbox" value="3" /> Wed</label>
+                <label class="day-chip"><input type="checkbox" value="4" /> Thu</label>
+                <label class="day-chip"><input type="checkbox" value="5" /> Fri</label>
+                <label class="day-chip"><input type="checkbox" value="6" /> Sat</label>
+              </div>
+            </div>
           </div>
 
           <div class="row-2" style="margin-top:12px;">
-            <button type="button" class="btn btn-green" id="btnSaveItem">💾 Save to Supabase</button>
+            <button type="button" class="btn btn-green" id="btnSaveItem">💾 Save Item</button>
             <button type="button" class="btn" id="btnResetForm">↺ Reset</button>
           </div>
         </div>
       </div>
 
+      <!-- RIGHT: ITEMS LIST -->
       <div class="card">
-        <div class="card-title">📋 Saved Menu Items (<span id="itemCount">0</span>)</div>
+        <div class="card-title">📋 Menu Items (<span id="itemCount">0</span>)</div>
         <div class="tbl-wrap">
           <table>
             <thead>
               <tr>
-                <th>Category / Sub</th>
-                <th>Item & Sizes</th>
-                <th>Price / Offer</th>
-                <th>Schedule</th>
+                <th>Category</th>
+                <th>Item &amp; Sizes</th>
+                <th>Price (Inc. VAT)</th>
+                <th>Availability</th>
                 <th>Status</th>
                 <th>Actions</th>
               </tr>
@@ -227,6 +275,7 @@
       let items = [];
       let arKbdOn = true;
       let trTimer = null;
+      let shopTrTimer = null;
 
       function sbHeaders() {
         return {
@@ -244,6 +293,11 @@
         el.style.color = ok ? '#6ee7b7' : '#fecaca';
       }
 
+      function syncScheduleVisibility() {
+        const isAllDay = document.getElementById('chkAllDay').checked;
+        document.getElementById('customScheduleWrap').style.display = isAllDay ? 'none' : 'block';
+      }
+
       async function loadAll() {
         setBadge('Syncing...', true);
         try {
@@ -251,7 +305,10 @@
           const sJson = await sRes.json();
           if (Array.isArray(sJson) && sJson[0]) {
             document.getElementById('cfgShopName').value = sJson[0].shop_name || '';
+            document.getElementById('cfgShopNameAr').value = sJson[0].shop_name_ar || '';
             document.getElementById('cfgWaPhone').value = sJson[0].wa_phone || '';
+            document.getElementById('cfgShopPhone').value = sJson[0].shop_phone || '';
+            document.getElementById('cfgVatNo').value = sJson[0].vat_number || '';
           }
 
           const iRes = await fetch(SB_URL + '/rest/v1/wa_menu_items?order=id.desc', { headers: sbHeaders() });
@@ -259,24 +316,39 @@
           items = Array.isArray(iJson) ? iJson : [];
           setBadge('Synced (' + items.length + ')', true);
           renderTable();
-          refreshLists();
+          refreshCategoryDatalist();
         } catch (e) {
-          setBadge('DB Error', false);
-          alert('Supabase load error: ' + e.message);
+          setBadge('Error', false);
+          alert('Load error: ' + e.message);
         }
       }
 
       async function saveSettings() {
         const shopName = (document.getElementById('cfgShopName').value || 'PRE-ORDER MENU').trim();
+        let shopNameAr = (document.getElementById('cfgShopNameAr').value || '').trim();
+        if (shopName && !shopNameAr) {
+          shopNameAr = await translateText(shopName);
+          document.getElementById('cfgShopNameAr').value = shopNameAr;
+        }
         const waPhone = (document.getElementById('cfgWaPhone').value || '').replace(/\D/g, '');
+        const shopPhone = (document.getElementById('cfgShopPhone').value || '').trim();
+        const vatNo = (document.getElementById('cfgVatNo').value || '').trim();
+
         try {
           const res = await fetch(SB_URL + '/rest/v1/wa_menu_settings?id=eq.1', {
             method: 'PATCH',
             headers: sbHeaders(),
-            body: JSON.stringify({ shop_name: shopName, wa_phone: waPhone, updated_at: new Date().toISOString() })
+            body: JSON.stringify({
+              shop_name: shopName,
+              shop_name_ar: shopNameAr,
+              wa_phone: waPhone,
+              shop_phone: shopPhone,
+              vat_number: vatNo,
+              updated_at: new Date().toISOString()
+            })
           });
           if (!res.ok) throw new Error('HTTP ' + res.status);
-          alert('Shop & WhatsApp settings saved!');
+          alert('Shop, VAT & WhatsApp settings saved!');
         } catch (e) {
           alert('Error saving settings: ' + e.message);
         }
@@ -433,7 +505,6 @@
       function resetForm() {
         document.getElementById('editId').value = '';
         document.getElementById('formTitle').innerText = '➕ Add / Edit Menu Item';
-        document.getElementById('inpSubCat').value = '';
         document.getElementById('inpImageUrl').value = '';
         document.getElementById('inpPhotoFile').value = '';
         document.getElementById('photoPreview').innerHTML = 'No Photo';
@@ -444,14 +515,15 @@
         document.getElementById('inpPrice').value = '';
         document.getElementById('inpOffer').value = '0';
         document.getElementById('selActive').value = '1';
+        document.getElementById('chkAllDay').checked = true;
         document.getElementById('inpTimeFrom').value = '';
         document.getElementById('inpTimeTo').value = '';
         document.querySelectorAll('#daysBox input[type="checkbox"]').forEach(b => { b.checked = false; });
+        syncScheduleVisibility();
       }
 
       async function saveItem() {
-        const cat = (document.getElementById('inpCat').value || '').trim();
-        const subCat = (document.getElementById('inpSubCat').value || '').trim() || 'General';
+        const cat = (document.getElementById('inpCat').value || '').trim().toUpperCase();
         const nameEn = (document.getElementById('inpNameEn').value || '').trim();
         let nameAr = (document.getElementById('inpNameAr').value || '').trim();
         const imgUrl = (document.getElementById('inpImageUrl').value || '').trim();
@@ -462,9 +534,10 @@
         }
         const offerPct = Math.max(0, Math.min(95, parseFloat(document.getElementById('inpOffer').value) || 0));
         const active = document.getElementById('selActive').value === '1';
-        const timeFrom = document.getElementById('inpTimeFrom').value || '';
-        const timeTo = document.getElementById('inpTimeTo').value || '';
-        const days = Array.from(document.querySelectorAll('#daysBox input[type="checkbox"]:checked')).map(b => Number(b.value));
+        const isAllDay = document.getElementById('chkAllDay').checked;
+        const timeFrom = isAllDay ? '' : (document.getElementById('inpTimeFrom').value || '');
+        const timeTo = isAllDay ? '' : (document.getElementById('inpTimeTo').value || '');
+        const days = isAllDay ? [] : Array.from(document.querySelectorAll('#daysBox input[type="checkbox"]:checked')).map(b => Number(b.value));
 
         if (!cat || !nameEn) {
           alert('Category and English Item Name are required.');
@@ -479,7 +552,7 @@
         const payload = {
           id: editId ? Number(editId) : Date.now(),
           category: cat,
-          sub_category: subCat,
+          sub_category: 'General',
           name_en: nameEn,
           name_ar: nameAr,
           image_url: imgUrl,
@@ -489,6 +562,7 @@
           offer_percent: offerPct,
           variants: sizes,
           active: active,
+          is_all_day: isAllDay,
           time_from: timeFrom,
           time_to: timeTo,
           days: days,
@@ -516,7 +590,6 @@
         document.getElementById('editId').value = it.id;
         document.getElementById('formTitle').innerText = '✏️ Edit Menu Item';
         document.getElementById('inpCat').value = it.category || '';
-        document.getElementById('inpSubCat').value = it.sub_category || '';
         document.getElementById('inpImageUrl').value = it.image_url || '';
         if (it.image_url) {
           document.getElementById('photoPreview').innerHTML = '<img src="' + it.image_url + '" style="height:44px; border-radius:6px;" />';
@@ -527,10 +600,15 @@
         document.getElementById('inpPrice').value = it.price != null ? it.price : '';
         document.getElementById('inpOffer').value = it.offer_percent != null ? it.offer_percent : 0;
         document.getElementById('selActive').value = it.active === false ? '0' : '1';
+
+        const hasCustom = (it.is_all_day === false) || Boolean(it.time_from || it.time_to) || (Array.isArray(it.days) && it.days.length > 0);
+        document.getElementById('chkAllDay').checked = !hasCustom;
+        syncScheduleVisibility();
         document.getElementById('inpTimeFrom').value = it.time_from || '';
         document.getElementById('inpTimeTo').value = it.time_to || '';
         const dSet = new Set(Array.isArray(it.days) ? it.days.map(Number) : []);
         document.querySelectorAll('#daysBox input[type="checkbox"]').forEach(b => { b.checked = dSet.has(Number(b.value)); });
+
         if (Array.isArray(it.variants)) it.variants.forEach(addSizeRow);
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
@@ -562,14 +640,12 @@
       }
 
       function esc(s) {
-        return String(s || '').replace(/&/g, '&').replace(/</g, '<').replace(/>/g, '>');
+        return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
       }
 
-      function refreshLists() {
-        const cats = [...new Set(items.map(i => (i.category || '').trim()).filter(Boolean))];
-        const subs = [...new Set(items.map(i => (i.sub_category || '').trim()).filter(Boolean))];
+      function refreshCategoryDatalist() {
+        const cats = [...new Set(items.map(i => (i.category || '').trim().toUpperCase()).filter(Boolean))];
         document.getElementById('catList').innerHTML = cats.map(c => '<option value="' + esc(c) + '"></option>').join('');
-        document.getElementById('subCatList').innerHTML = subs.map(s => '<option value="' + esc(s) + '"></option>').join('');
       }
 
       function renderTable() {
@@ -577,7 +653,7 @@
         const tb = document.getElementById('itemsBody');
         tb.innerHTML = '';
         if (!items.length) {
-          tb.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:16px; color:#94a3b8;">No items yet.</td></tr>';
+          tb.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:16px; color:#94a3b8;">No items added yet.</td></tr>';
           return;
         }
         items.forEach(it => {
@@ -589,15 +665,19 @@
           const vTxt = Array.isArray(it.variants) && it.variants.length
             ? '<br><span style="color:#38bdf8; font-size:11px;">Sizes: ' + it.variants.map(v => esc(v.name_en) + ' (' + (parseFloat(v.price) || 0).toFixed(2) + ')').join(', ') + '</span>'
             : '';
-          const sched = ((it.time_from || it.time_to) ? ((it.time_from || '00:00') + '-' + (it.time_to || '23:59')) : 'All Day') +
-            ' | ' + ((Array.isArray(it.days) && it.days.length) ? it.days.map(d => DAY_NAMES[d]).join(',') : 'All Days');
+
+          const hasCustom = (it.is_all_day === false) || Boolean(it.time_from || it.time_to) || (Array.isArray(it.days) && it.days.length > 0);
+          const schedTxt = !hasCustom
+            ? 'All Day'
+            : (((it.time_from || it.time_to) ? ((it.time_from || '00:00') + '-' + (it.time_to || '23:59')) : 'Any Time') +
+               ' | ' + ((Array.isArray(it.days) && it.days.length) ? it.days.map(d => DAY_NAMES[d]).join(',') : 'All Days'));
 
           tr.innerHTML =
-            '<td><b>' + esc(it.category) + '</b><br><span style="color:#fde047;">' + esc(it.sub_category) + '</span></td>' +
+            '<td><b>' + esc(it.category) + '</b></td>' +
             '<td>' + (it.image_url ? '<img src="' + it.image_url + '" style="width:28px;height:28px;object-fit:cover;border-radius:4px;vertical-align:middle;margin-right:6px;" />' : '') +
               '<b>' + esc(it.name_en) + '</b><br><span style="color:#94a3b8;">' + esc(it.name_ar) + '</span>' + vTxt + '</td>' +
             '<td><b style="color:#4ade80;">' + netPr.toFixed(2) + ' SAR</b>' + (off > 0 ? '<br><span class="offer-tag">' + off + '% OFF (was ' + basePr.toFixed(2) + ')</span>' : '') + '</td>' +
-            '<td style="font-size:11px;">' + esc(sched) + '</td>' +
+            '<td style="font-size:11px;">' + esc(schedTxt) + '</td>' +
             '<td><span class="' + (isAct ? 'badge-on' : 'badge-off') + '">' + (isAct ? 'ACTIVE' : 'INACTIVE') + '</span></td>' +
             '<td style="white-space:nowrap;"></td>';
 
@@ -620,13 +700,30 @@
       }
 
       document.getElementById('btnReload').addEventListener('click', loadAll);
+      document.getElementById('cfgShopName').addEventListener('input', () => {
+        clearTimeout(shopTrTimer);
+        shopTrTimer = setTimeout(async () => {
+          const arEl = document.getElementById('cfgShopNameAr');
+          if (arEl.dataset.manual === 'true') return;
+          const tr = await translateText(document.getElementById('cfgShopName').value);
+          if (tr && arEl.dataset.manual !== 'true') arEl.value = tr;
+        }, 300);
+      });
+      document.getElementById('cfgShopNameAr').addEventListener('keydown', handleArKey);
+      document.getElementById('cfgShopNameAr').addEventListener('input', function() { this.dataset.manual = 'true'; });
+      document.getElementById('btnTrShop').addEventListener('click', async () => {
+        const tr = await translateText(document.getElementById('cfgShopName').value);
+        if (tr) document.getElementById('cfgShopNameAr').value = tr;
+      });
       document.getElementById('btnSaveSettings').addEventListener('click', saveSettings);
+
       document.getElementById('inpPhotoFile').addEventListener('change', handlePhoto);
       document.getElementById('btnRemovePhoto').addEventListener('click', () => {
         document.getElementById('inpImageUrl').value = '';
         document.getElementById('inpPhotoFile').value = '';
         document.getElementById('photoPreview').innerHTML = 'No Photo';
       });
+
       document.getElementById('inpNameEn').addEventListener('input', () => onNameEnInput(false));
       document.getElementById('inpNameEn').addEventListener('blur', () => onNameEnInput(true));
       document.getElementById('inpNameAr').addEventListener('keydown', handleArKey);
@@ -637,12 +734,17 @@
         this.className = arKbdOn ? 'btn btn-ar-on' : 'btn';
       });
       document.getElementById('btnForceTr').addEventListener('click', () => onNameEnInput(true));
+
       document.getElementById('btnAdd4Sizes').addEventListener('click', addFourDefaultSizes);
       document.getElementById('btnAddSize').addEventListener('click', () => addSizeRow());
+      document.getElementById('chkAllDay').addEventListener('change', syncScheduleVisibility);
       document.getElementById('btnSaveItem').addEventListener('click', saveItem);
       document.getElementById('btnResetForm').addEventListener('click', resetForm);
 
-      window.addEventListener('DOMContentLoaded', loadAll);
+      window.addEventListener('DOMContentLoaded', () => {
+        syncScheduleVisibility();
+        loadAll();
+      });
     })();
   </script>
 </body>
