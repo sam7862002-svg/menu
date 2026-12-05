@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pre-Order Bills — 80mm Thermal Invoice</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Roboto, sans-serif; }
+    body { background: #0f172a; color: #f8fafc; min-height: 100vh; padding: 14px; }
+    .wrap { max-width: 1140px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+
+    header {
+      background: #1e293b; border: 1.5px solid #475569; border-radius: 12px;
+      padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+    }
+    header h1 { font-size: 16.5px; font-weight: 900; color: #38bdf8; }
+    .btn {
+      padding: 8px 12px; border-radius: 8px; border: 1.5px solid #475569;
+      background: #0f172a; color: #fff; font-size: 12px; font-weight: 800; cursor: pointer;
+    }
+    .btn-blue { background: #2563eb; border-color: #93c5fd; }
+    .btn-green { background: #16a34a; border-color: #86efac; }
+    .btn-amber { background: #d97706; border-color: #fde68a; }
+
+    .grid-2 { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 14px; }
+    @media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    .card { background: #1e293b; border: 1.5px solid #334155; border-radius: 12px; padding: 14px; }
+    .ord-row {
+      background: #0f172a; border: 1.5px solid #334155; border-radius: 10px;
+      padding: 10px 12px; margin-bottom: 8px; cursor: pointer;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .ord-row.selected { border-color: #38bdf8; background: #132238; }
+    .st-pending { background: #78350f; color: #fde047; padding: 2px 7px; border-radius: 5px; font-size: 10.5px; font-weight: 900; }
+    .st-printed { background: #064e3b; color: #6ee7b7; padding: 2px 7px; border-radius: 5px; font-size: 10.5px; font-weight: 900; }
+
+    .thermal-sheet {
+      width: 80mm; max-width: 100%; margin: 0 auto;
+      background: #ffffff; color: #000000; padding: 8px 10px;
+      border-radius: 6px; font-size: 12px; line-height: 1.35;
+    }
+    .t-center { text-align: center; }
+    .t-bold { font-weight: 800; }
+    .t-hr { border-top: 1px dashed #000; margin: 6px 0; }
+    .t-line { display: flex; justify-content: space-between; gap: 6px; margin-bottom: 3px; }
+    .t-item { margin-bottom: 5px; }
+
+    @media print {
+      body { background: #fff !important; padding: 0 !important; }
+      .no-print { display: none !important; }
+      .wrap, .grid-2, .card { all: unset; display: block !important; }
+      .thermal-sheet {
+        width: 76mm !important; max-width: 76mm !important;
+        margin: 0 !important; padding: 2mm !important;
+        border-radius: 0 !important; box-shadow: none !important;
+      }
+      @page { size: 80mm auto; margin: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="no-print">
+      <div>
+        <h1>Pre-Order Bills (80mm Thermal Invoice)</h1>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-blue" id="btnRefresh">Refresh Orders</button>
+        <button type="button" class="btn btn-green" id="btnPrint80">Print 80mm Invoice</button>
+        <button type="button" class="btn btn-amber" id="btnMarkPrinted">Mark Printed</button>
+      </div>
+    </header>
+
+    <div class="grid-2">
+      <div class="card no-print">
+        <div style="font-size:13.5px; font-weight:900; color:#fde047; margin-bottom:10px;">
+          Incoming Orders (<span id="ordCount">0</span>)
+        </div>
+        <div id="ordersList"></div>
+      </div>
+
+      <div class="card">
+        <div style="font-size:13.5px; font-weight:900; color:#38bdf8; margin-bottom:10px;" class="no-print">
+          80mm Invoice Preview
+        </div>
+        <div class="thermal-sheet" id="invoiceSheet">
+          <div class="t-center" style="color:#555; padding:20px 6px;">Select an order to view 80mm invoice</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      const SB_URL = "https://garpkohthpeirdhcwthk.supabase.co";
+      const SB_KEY = "sb_publishable_TNhOZnpYuthYHmSJSlyhaw_R6RS1jcY";
+
+      let shop = { shop_name: 'PRE-ORDER INVOICE', shop_name_ar: '', shop_phone: '', vat_number: '' };
+      let orders = [];
+      let selectedOrderId = null;
+
+      function headers() {
+        return {
+          'apikey': SB_KEY,
+          'Authorization': 'Bearer ' + SB_KEY,
+          'Content-Type': 'application/json'
+        };
+      }
+
+      async function loadOrders() {
+        try {
+          const [sRes, oRes] = await Promise.all([
+            fetch(SB_URL + '/rest/v1/wa_menu_settings?id=eq.1', { headers: headers() }),
+            fetch(SB_URL + '/rest/v1/wa_orders?order=id.desc&limit=100', { headers: headers() })
+          ]);
+          const sJson = await sRes.json();
+          if (Array.isArray(sJson) && sJson[0]) {
+            shop = {
+              shop_name: sJson[0].shop_name || 'PRE-ORDER INVOICE',
+              shop_name_ar: sJson[0].shop_name_ar || '',
+              shop_phone: sJson[0].shop_phone || '',
+              vat_number: sJson[0].vat_number || ''
+            };
+          }
+          const oJson = await oRes.json();
+          orders = Array.isArray(oJson) ? oJson : [];
+          if (!selectedOrderId && orders.length > 0) selectedOrderId = orders[0].id;
+          renderOrdersList();
+          renderInvoiceSheet();
+        } catch (e) {
+          alert('Load error: ' + e.message);
+        }
+      }
+
+      function esc(s) {
+        return String(s || '').replace(/&/g, '&').replace(/</g, '<').replace(/>/g, '>');
+      }
+
+      function renderOrdersList() {
+        document.getElementById('ordCount').innerText = String(orders.length);
+        const box = document.getElementById('ordersList');
+        box.innerHTML = '';
+
+        if (!orders.length) {
+          box.innerHTML = '<div style="padding:14px; color:#94a3b8; font-size:12.5px;">No orders yet.</div>';
+          return;
+        }
+
+        orders.forEach(o => {
+          const row = document.createElement('div');
+          row.className = 'ord-row' + (Number(o.id) === Number(selectedOrderId) ? ' selected' : '');
+          const isPrinted = String(o.status || '').toUpperCase() === 'PRINTED';
+
+          row.innerHTML =
+            '<div>' +
+              '<b>' + esc(o.customer_name || 'Guest') + '</b> <span style="color:#94a3b8; font-size:11px;">(' + esc(o.customer_phone || '-') + ')</span>' +
+              '<div style="font-size:11px; color:#38bdf8; margin-top:2px;">' + esc(o.order_type || 'DINE-IN') + (o.arrival_time ? ' • ' + esc(o.arrival_time) : '') + '</div>' +
+            '</div>' +
+            '<div style="text-align:right;">' +
+              '<div style="color:#4ade80; font-weight:900; font-size:13px;">' + (parseFloat(o.grand_total) || 0).toFixed(2) + ' SAR</div>' +
+              '<span class="' + (isPrinted ? 'st-printed' : 'st-pending') + '">' + (isPrinted ? 'PRINTED' : 'PENDING') + '</span>' +
+            '</div>';
+
+          row.addEventListener('click', () => {
+            selectedOrderId = o.id;
+            renderOrdersList();
+            renderInvoiceSheet();
+          });
+          box.appendChild(row);
+        });
+      }
+
+      function renderInvoiceSheet() {
+        const sheet = document.getElementById('invoiceSheet');
+        const o = orders.find(x => Number(x.id) === Number(selectedOrderId));
+        if (!o) {
+          sheet.innerHTML = '<div class="t-center" style="color:#555; padding:20px 6px;">Select an order to view 80mm invoice</div>';
+          return;
+        }
+
+        const list = Array.isArray(o.items) ? o.items : [];
+        const gross = parseFloat(o.grand_total) || list.reduce((s, i) => s + ((parseFloat(i.price) || 0) * (parseInt(i.qty, 10) || 1)), 0);
+        const sub = parseFloat(o.subtotal) || (gross / 1.15);
+        const vat = parseFloat(o.vat_amount) || (gross - sub);
+
+        let itemsHtml = '';
+        list.forEach((it, idx) => {
+          const qty = parseInt(it.qty, 10) || 1;
+          const unit = parseFloat(it.price) || 0;
+          const lineTot = qty * unit;
+          const nm = (it.name_en || '') + (it.name_ar ? ' / ' + it.name_ar : '');
+          const sz = it.size_en ? ' [' + it.size_en + (it.size_ar ? ' / ' + it.size_ar : '') + ']' : '';
+          itemsHtml +=
+            '<div class="t-item">' +
+              '<div class="t-bold">' + (idx + 1) + '. ' + esc(nm) + esc(sz) + '</div>' +
+              '<div class="t-line"><span>' + qty + ' x ' + unit.toFixed(2) + '</span><span>' + lineTot.toFixed(2) + ' SAR</span></div>' +
+            '</div>';
+        });
+
+        sheet.innerHTML =
+          '<div class="t-center">' +
+            '<div class="t-bold" style="font-size:14px;">' + esc(shop.shop_name) + '</div>' +
+            (shop.shop_name_ar ? '<div class="t-bold" style="font-size:13px;">' + esc(shop.shop_name_ar) + '</div>' : '') +
+            (shop.shop_phone ? '<div>Tel: ' + esc(shop.shop_phone) + '</div>' : '') +
+            (shop.vat_number ? '<div>VAT No: ' + esc(shop.vat_number) + '</div>' : '') +
+            '<div style="font-size:11px; margin-top:2px;">INVOICE / فاتورة</div>' +
+          '</div>' +
+          '<div class="t-hr"></div>' +
+          '<div class="t-line"><span>Customer / الاسم:</span><span class="t-bold">' + esc(o.customer_name || 'Guest') + '</span></div>' +
+          '<div class="t-line"><span>Mobile / الجوال:</span><span>' + esc(o.customer_phone || '-') + '</span></div>' +
+          '<div class="t-line"><span>Type / النوع:</span><span>' + esc(o.order_type || 'DINE-IN') + '</span></div>' +
+          (o.arrival_time ? '<div class="t-line"><span>Arrival / الوصول:</span><span>' + esc(o.arrival_time) + '</span></div>' : '') +
+          '<div class="t-hr"></div>' +
+          itemsHtml +
+          '<div class="t-hr"></div>' +
+          '<div class="t-line"><span>Subtotal:</span><span>' + sub.toFixed(2) + ' SAR</span></div>' +
+          '<div class="t-line"><span>VAT 15%:</span><span>' + vat.toFixed(2) + ' SAR</span></div>' +
+          '<div class="t-line t-bold" style="font-size:13.5px; margin-top:3px;"><span>TOTAL:</span><span>' + gross.toFixed(2) + ' SAR</span></div>' +
+          (o.notes ? '<div class="t-hr"></div><div>Notes: ' + esc(o.notes) + '</div>' : '');
+      }
+
+      async function markPrinted() {
+        if (!selectedOrderId) return;
+        try {
+          await fetch(SB_URL + '/rest/v1/wa_orders?id=eq.' + selectedOrderId, {
+            method: 'PATCH',
+            headers: headers(),
+            body: JSON.stringify({ status: 'PRINTED' })
+          });
+          await loadOrders();
+        } catch (_) {}
+      }
+
+      document.getElementById('btnRefresh').addEventListener('click', loadOrders);
+      document.getElementById('btnPrint80').addEventListener('click', () => window.print());
+      document.getElementById('btnMarkPrinted').addEventListener('click', markPrinted);
+
+      window.addEventListener('DOMContentLoaded', loadOrders);
+    })();
+  </script>
+</body>
+</html>
