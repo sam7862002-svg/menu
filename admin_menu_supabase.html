@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Menu Manager (Supabase)</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Roboto, sans-serif; }
+    body { background: #0f172a; color: #f8fafc; min-height: 100vh; padding: 14px; }
+    .wrap { max-width: 1160px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+    header {
+      background: #1e293b; border: 1.5px solid #475569; border-radius: 12px;
+      padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+    }
+    header h1 { font-size: 17px; font-weight: 900; color: #38bdf8; }
+    header p { font-size: 12px; color: #94a3b8; margin-top: 2px; }
+    .status-pill { font-size: 11.5px; font-weight: 800; padding: 4px 10px; border-radius: 999px; background: #064e3b; color: #6ee7b7; border: 1px solid #34d399; }
+    .grid-2 { display: grid; grid-template-columns: 1.05fr 1.25fr; gap: 14px; }
+    @media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } }
+    .card { background: #1e293b; border: 1.5px solid #334155; border-radius: 12px; padding: 14px; }
+    .card-title { font-size: 14px; font-weight: 900; color: #fde047; margin-bottom: 10px; padding-bottom: 6px; border-bottom: 1px solid #334155; }
+    .lbl { display: block; font-size: 11.5px; font-weight: 800; color: #94a3b8; margin: 8px 0 4px; }
+    .inp, .sel {
+      width: 100%; padding: 8px 10px; border-radius: 8px; border: 1.5px solid #475569;
+      background: #0f172a; color: #fff; font-size: 13px; font-weight: 800;
+    }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .btn {
+      padding: 8px 12px; border-radius: 8px; border: 1.5px solid #475569;
+      background: #0f172a; color: #f8fafc; font-size: 12px; font-weight: 800; cursor: pointer;
+    }
+    .btn-green { background: #16a34a; border-color: #86efac; color: #fff; }
+    .btn-blue { background: #2563eb; border-color: #93c5fd; color: #fff; }
+    .btn-amber { background: #d97706; border-color: #fde68a; color: #fff; }
+    .btn-red { background: #dc2626; border-color: #fca5a5; color: #fff; }
+    .btn-ar-on { background: #16a34a; border-color: #86efac; color: #fff; }
+
+    .photo-box {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: #0f172a; border: 1px dashed #475569; border-radius: 8px; padding: 8px; margin-top: 4px;
+    }
+    .sizes-box {
+      background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 10px; margin-top: 10px;
+    }
+    .size-row {
+      display: grid; grid-template-columns: 1.2fr 1.2fr 0.9fr 34px; gap: 6px; margin-bottom: 6px; align-items: center;
+    }
+    .size-row input { padding: 6px 8px; border-radius: 6px; border: 1px solid #475569; background: #1e293b; color: #fff; font-size: 12px; font-weight: 800; }
+
+    .days-row { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 4px; }
+    .day-chip {
+      display: inline-flex; align-items: center; gap: 4px; padding: 5px 8px;
+      border-radius: 7px; border: 1px solid #475569; background: #0f172a; font-size: 11.5px; font-weight: 800; cursor: pointer;
+    }
+
+    .tbl-wrap { overflow-x: auto; max-height: 620px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th { background: #0f172a; color: #94a3b8; padding: 8px; text-align: left; position: sticky; top: 0; }
+    td { padding: 8px; border-bottom: 1px solid #334155; vertical-align: middle; }
+    .badge-on { background: #064e3b; color: #6ee7b7; padding: 2px 7px; border-radius: 5px; font-weight: 900; font-size: 10.5px; }
+    .badge-off { background: #7f1d1d; color: #fca5a5; padding: 2px 7px; border-radius: 5px; font-weight: 900; font-size: 10.5px; }
+    .offer-tag { background: #451a03; color: #fde047; padding: 2px 6px; border-radius: 5px; font-size: 10.5px; font-weight: 800; }
+    .act-btn { padding: 4px 8px; border-radius: 6px; border: none; font-size: 11px; font-weight: 800; cursor: pointer; margin-right: 4px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>⚙️ Pre-Order Menu Admin (Live Supabase Sync)</h1>
+        <p>Changes save directly to Supabase and update customer menu immediately</p>
+      </div>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <span class="status-pill" id="syncBadge">Connected</span>
+        <button type="button" class="btn" id="btnReload">🔄 Reload</button>
+      </div>
+    </header>
+
+    <div class="grid-2">
+      <div style="display:flex; flex-direction:column; gap:14px;">
+        <div class="card">
+          <div class="card-title">📱 Shop & WhatsApp Settings</div>
+          <label class="lbl">Shop / Restaurant Name</label>
+          <input type="text" id="cfgShopName" class="inp" placeholder="e.g. ALNASSR RESTAURANT" />
+
+          <label class="lbl">WhatsApp Number (Country code + number, e.g. 9665XXXXXXXX)</label>
+          <input type="text" id="cfgWaPhone" class="inp" placeholder="966500000000" />
+
+          <button type="button" class="btn btn-blue" style="margin-top:10px; width:100%;" id="btnSaveSettings">💾 Save Shop & WhatsApp</button>
+        </div>
+
+        <div class="card">
+          <div class="card-title" id="formTitle">➕ Add / Edit Menu Item</div>
+          <input type="hidden" id="editId" value="" />
+
+          <div class="row-2">
+            <div>
+              <label class="lbl">Main Category (e.g. Juice)</label>
+              <input type="text" id="inpCat" class="inp" list="catList" placeholder="Juice" />
+              <datalist id="catList"></datalist>
+            </div>
+            <div>
+              <label class="lbl">Sub-Category (e.g. Mango)</label>
+              <input type="text" id="inpSubCat" class="inp" list="subCatList" placeholder="Mango" />
+              <datalist id="subCatList"></datalist>
+            </div>
+          </div>
+
+          <label class="lbl">Item Photo (Optional)</label>
+          <input type="file" id="inpPhotoFile" accept="image/*" class="inp" />
+          <input type="hidden" id="inpImageUrl" value="" />
+          <div class="photo-box">
+            <div id="photoPreview">No Photo</div>
+            <button type="button" class="btn btn-red" id="btnRemovePhoto">✕ Remove</button>
+          </div>
+
+          <label class="lbl">Item Name (English)</label>
+          <input type="text" id="inpNameEn" class="inp" placeholder="e.g. Mango Juice / Shawarma" autocomplete="off" />
+
+          <label class="lbl">Item Name (Arabic — Auto Gulf/Saudi + Translate)</label>
+          <div style="display:flex; gap:6px;">
+            <input type="text" id="inpNameAr" class="inp" lang="ar" dir="rtl" style="direction:rtl; font-size:15px;" placeholder="الاسم بالعربي" />
+            <button type="button" class="btn btn-ar-on" id="btnArKbd">⌨️ AR ON</button>
+            <button type="button" class="btn btn-blue" id="btnForceTr">🌐</button>
+          </div>
+
+          <div class="sizes-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
+              <b style="font-size:12.5px; color:#38bdf8;">📐 Sizes (Add/Delete Any Number)</b>
+              <div style="display:flex; gap:5px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-blue" style="padding:5px 8px; font-size:11px;" id="btnAdd4Sizes">+ Small/Med/Big/Gallon</button>
+                <button type="button" class="btn btn-green" style="padding:5px 8px; font-size:11px;" id="btnAddSize">+ Add Size</button>
+              </div>
+            </div>
+            <div id="sizesContainer"></div>
+          </div>
+
+          <div class="row-3">
+            <div>
+              <label class="lbl">Base Price (SAR)</label>
+              <input type="number" step="0.01" id="inpPrice" class="inp" placeholder="0.00" />
+            </div>
+            <div>
+              <label class="lbl">Offer Discount (%)</label>
+              <input type="number" step="1" min="0" max="95" id="inpOffer" class="inp" placeholder="0" />
+            </div>
+            <div>
+              <label class="lbl">Status</label>
+              <select id="selActive" class="sel">
+                <option value="1">Active (Visible)</option>
+                <option value="0">Inactive (Hidden)</option>
+              </select>
+            </div>
+          </div>
+
+          <label class="lbl">Time Window (Optional — Leave empty for All Day)</label>
+          <div class="row-2">
+            <div>
+              <label class="lbl" style="margin-top:0;">From Time</label>
+              <input type="time" id="inpTimeFrom" class="inp" />
+            </div>
+            <div>
+              <label class="lbl" style="margin-top:0;">To Time</label>
+              <input type="time" id="inpTimeTo" class="inp" />
+            </div>
+          </div>
+
+          <label class="lbl">Available Days (Uncheck all for All Days)</label>
+          <div class="days-row" id="daysBox">
+            <label class="day-chip"><input type="checkbox" value="0" /> Sun</label>
+            <label class="day-chip"><input type="checkbox" value="1" /> Mon</label>
+            <label class="day-chip"><input type="checkbox" value="2" /> Tue</label>
+            <label class="day-chip"><input type="checkbox" value="3" /> Wed</label>
+            <label class="day-chip"><input type="checkbox" value="4" /> Thu</label>
+            <label class="day-chip"><input type="checkbox" value="5" /> Fri</label>
+            <label class="day-chip"><input type="checkbox" value="6" /> Sat</label>
+          </div>
+
+          <div class="row-2" style="margin-top:12px;">
+            <button type="button" class="btn btn-green" id="btnSaveItem">💾 Save to Supabase</button>
+            <button type="button" class="btn" id="btnResetForm">↺ Reset</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📋 Saved Menu Items (<span id="itemCount">0</span>)</div>
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Category / Sub</th>
+                <th>Item & Sizes</th>
+                <th>Price / Offer</th>
+                <th>Schedule</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="itemsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      const SB_URL = "https://garpkohthpeirdhcwthk.supabase.co";
+      const SB_KEY = "sb_publishable_TNhOZnpYuthYHmSJSlyhaw_R6RS1jcY";
+      const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+      const arMap = {
+        'q':'ض','w':'ص','e':'ث','r':'ق','t':'ف','y':'غ','u':'ع','i':'ه','o':'خ','p':'ح','[':'ج',']':'د',
+        'a':'ش','s':'س','d':'ي','f':'ب','g':'ل','h':'ا','j':'ت','k':'ن','l':'م',';':'ك','\'':'ط',
+        'z':'ئ','x':'ء','c':'ؤ','v':'ر','b':'لا','n':'ى','m':'ة',',':'و','.':'ز','/':'ظ','`':'ذ'
+      };
+      const saudiDict = {
+        'small':'صغير','med':'وسط','medium':'وسط','big':'كبير','large':'كبير','gallon':'جالون',
+        'half':'نص','full':'كامل','mango':'مانجو','orange':'برتقال','apple':'تفاح','avocado':'أفوكادو',
+        'strawberry':'فراولة','lemon':'ليمون','mint':'نعناع','juice':'عصير','juices':'عصائر',
+        'milk':'حليب','milkshake':'ميلك شيك','tea':'شاي','coffee':'قهوة','burger':'برجر',
+        'chicken burger':'برجر دجاج','beef burger':'برجر لحم','shawarma':'شاورما','grill':'مشويات',
+        'chicken':'دجاج','meat':'لحم','water':'مياه','broast':'بروستد','pizza':'بيتزا'
+      };
+
+      let items = [];
+      let arKbdOn = true;
+      let trTimer = null;
+
+      function sbHeaders() {
+        return {
+          'apikey': SB_KEY,
+          'Authorization': 'Bearer ' + SB_KEY,
+          'Content-Type': 'application/json',
+          'Prefer': 'return=representation'
+        };
+      }
+
+      function setBadge(txt, ok = true) {
+        const el = document.getElementById('syncBadge');
+        el.innerText = txt;
+        el.style.background = ok ? '#064e3b' : '#7f1d1d';
+        el.style.color = ok ? '#6ee7b7' : '#fecaca';
+      }
+
+      async function loadAll() {
+        setBadge('Syncing...', true);
+        try {
+          const sRes = await fetch(SB_URL + '/rest/v1/wa_menu_settings?id=eq.1', { headers: sbHeaders() });
+          const sJson = await sRes.json();
+          if (Array.isArray(sJson) && sJson[0]) {
+            document.getElementById('cfgShopName').value = sJson[0].shop_name || '';
+            document.getElementById('cfgWaPhone').value = sJson[0].wa_phone || '';
+          }
+
+          const iRes = await fetch(SB_URL + '/rest/v1/wa_menu_items?order=id.desc', { headers: sbHeaders() });
+          const iJson = await iRes.json();
+          items = Array.isArray(iJson) ? iJson : [];
+          setBadge('Synced (' + items.length + ')', true);
+          renderTable();
+          refreshLists();
+        } catch (e) {
+          setBadge('DB Error', false);
+          alert('Supabase load error: ' + e.message);
+        }
+      }
+
+      async function saveSettings() {
+        const shopName = (document.getElementById('cfgShopName').value || 'PRE-ORDER MENU').trim();
+        const waPhone = (document.getElementById('cfgWaPhone').value || '').replace(/\D/g, '');
+        try {
+          const res = await fetch(SB_URL + '/rest/v1/wa_menu_settings?id=eq.1', {
+            method: 'PATCH',
+            headers: sbHeaders(),
+            body: JSON.stringify({ shop_name: shopName, wa_phone: waPhone, updated_at: new Date().toISOString() })
+          });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          alert('Shop & WhatsApp settings saved!');
+        } catch (e) {
+          alert('Error saving settings: ' + e.message);
+        }
+      }
+
+      async function translateText(txt) {
+        const clean = String(txt || '').trim();
+        if (!clean) return '';
+        const low = clean.toLowerCase();
+        if (saudiDict[low]) return saudiDict[low];
+        const parts = low.split(/\s+/);
+        if (parts.length > 1 && parts.every(w => saudiDict[w])) {
+          return parts.map(w => saudiDict[w]).join(' ');
+        }
+        try {
+          const r = await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ar&dt=t&q=' + encodeURIComponent(clean));
+          const j = await r.json();
+          if (j && Array.isArray(j[0])) {
+            return j[0].map(p => (p && p[0]) ? p[0] : '').join('').trim();
+          }
+        } catch (_) {}
+        return '';
+      }
+
+      function onNameEnInput(force = false) {
+        const enVal = document.getElementById('inpNameEn').value;
+        const arEl = document.getElementById('inpNameAr');
+        if (!force && arEl.dataset.manual === 'true') return;
+        clearTimeout(trTimer);
+        trTimer = setTimeout(async () => {
+          const tr = await translateText(enVal);
+          if (tr && (force || arEl.dataset.manual !== 'true')) {
+            arEl.value = tr;
+          }
+        }, 250);
+      }
+
+      function handleArKey(e) {
+        if (!arKbdOn || e.ctrlKey || e.altKey || e.metaKey) return;
+        const ch = arMap[String(e.key || '').toLowerCase()];
+        if (ch) {
+          e.preventDefault();
+          const el = e.target;
+          const s = el.selectionStart || 0;
+          const end = el.selectionEnd || 0;
+          el.value = el.value.slice(0, s) + ch + el.value.slice(end);
+          el.selectionStart = el.selectionEnd = s + ch.length;
+          el.dataset.manual = 'true';
+        }
+      }
+
+      function addSizeRow(v = {}) {
+        const cont = document.getElementById('sizesContainer');
+        const row = document.createElement('div');
+        row.className = 'size-row';
+
+        const nEn = v.name_en || v.variant_name || '';
+        const nAr = v.name_ar || v.variant_name_ar || '';
+        const pr = v.price != null ? v.price : (v.selling_price != null ? v.selling_price : '');
+
+        const iEn = document.createElement('input');
+        iEn.type = 'text';
+        iEn.placeholder = 'Size (e.g. Small)';
+        iEn.value = nEn;
+
+        const iAr = document.createElement('input');
+        iAr.type = 'text';
+        iAr.placeholder = 'عربي';
+        iAr.dir = 'rtl';
+        iAr.value = nAr;
+        iAr.addEventListener('keydown', handleArKey);
+        iAr.addEventListener('input', () => { iAr.dataset.manual = 'true'; });
+
+        iEn.addEventListener('input', async () => {
+          if (iAr.dataset.manual === 'true') return;
+          const tr = await translateText(iEn.value);
+          if (tr && iAr.dataset.manual !== 'true') iAr.value = tr;
+        });
+        iEn.addEventListener('blur', async () => {
+          const tr = await translateText(iEn.value);
+          if (tr && iAr.dataset.manual !== 'true') iAr.value = tr;
+        });
+
+        const iPr = document.createElement('input');
+        iPr.type = 'number';
+        iPr.step = '0.01';
+        iPr.placeholder = 'Price';
+        iPr.value = pr;
+
+        const bDel = document.createElement('button');
+        bDel.type = 'button';
+        bDel.className = 'btn btn-red';
+        bDel.style.padding = '5px';
+        bDel.innerText = '✕';
+        bDel.addEventListener('click', () => row.remove());
+
+        row.appendChild(iEn);
+        row.appendChild(iAr);
+        row.appendChild(iPr);
+        row.appendChild(bDel);
+        cont.appendChild(row);
+      }
+
+      function addFourDefaultSizes() {
+        [
+          { name_en: 'SMALL', name_ar: 'صغير', price: '' },
+          { name_en: 'MEDIUM', name_ar: 'وسط', price: '' },
+          { name_en: 'BIG', name_ar: 'كبير', price: '' },
+          { name_en: 'GALLON', name_ar: 'جالون', price: '' }
+        ].forEach(addSizeRow);
+      }
+
+      function collectSizes() {
+        const rows = Array.from(document.querySelectorAll('#sizesContainer .size-row'));
+        const out = [];
+        rows.forEach(r => {
+          const inputs = r.querySelectorAll('input');
+          const en = (inputs[0]?.value || '').trim();
+          const ar = (inputs[1]?.value || '').trim();
+          const pr = parseFloat(inputs[2]?.value);
+          if (en) {
+            out.push({
+              name_en: en,
+              name_ar: ar || en,
+              price: isNaN(pr) ? 0 : pr
+            });
+          }
+        });
+        return out;
+      }
+
+      function handlePhoto(e) {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(ev) {
+          const img = new Image();
+          img.onload = function() {
+            const maxW = 240;
+            const sc = img.width > maxW ? (maxW / img.width) : 1;
+            const c = document.createElement('canvas');
+            c.width = Math.round(img.width * sc);
+            c.height = Math.round(img.height * sc);
+            c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+            const dataUrl = c.toDataURL('image/jpeg', 0.72);
+            document.getElementById('inpImageUrl').value = dataUrl;
+            document.getElementById('photoPreview').innerHTML = '<img src="' + dataUrl + '" style="height:44px; border-radius:6px;" />';
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function resetForm() {
+        document.getElementById('editId').value = '';
+        document.getElementById('formTitle').innerText = '➕ Add / Edit Menu Item';
+        document.getElementById('inpSubCat').value = '';
+        document.getElementById('inpImageUrl').value = '';
+        document.getElementById('inpPhotoFile').value = '';
+        document.getElementById('photoPreview').innerHTML = 'No Photo';
+        document.getElementById('inpNameEn').value = '';
+        document.getElementById('inpNameAr').value = '';
+        document.getElementById('inpNameAr').dataset.manual = '';
+        document.getElementById('sizesContainer').innerHTML = '';
+        document.getElementById('inpPrice').value = '';
+        document.getElementById('inpOffer').value = '0';
+        document.getElementById('selActive').value = '1';
+        document.getElementById('inpTimeFrom').value = '';
+        document.getElementById('inpTimeTo').value = '';
+        document.querySelectorAll('#daysBox input[type="checkbox"]').forEach(b => { b.checked = false; });
+      }
+
+      async function saveItem() {
+        const cat = (document.getElementById('inpCat').value || '').trim();
+        const subCat = (document.getElementById('inpSubCat').value || '').trim() || 'General';
+        const nameEn = (document.getElementById('inpNameEn').value || '').trim();
+        let nameAr = (document.getElementById('inpNameAr').value || '').trim();
+        const imgUrl = (document.getElementById('inpImageUrl').value || '').trim();
+        const sizes = collectSizes();
+        let price = parseFloat(document.getElementById('inpPrice').value);
+        if ((isNaN(price) || price <= 0) && sizes.length > 0) {
+          price = parseFloat(sizes[0].price) || 0;
+        }
+        const offerPct = Math.max(0, Math.min(95, parseFloat(document.getElementById('inpOffer').value) || 0));
+        const active = document.getElementById('selActive').value === '1';
+        const timeFrom = document.getElementById('inpTimeFrom').value || '';
+        const timeTo = document.getElementById('inpTimeTo').value || '';
+        const days = Array.from(document.querySelectorAll('#daysBox input[type="checkbox"]:checked')).map(b => Number(b.value));
+
+        if (!cat || !nameEn) {
+          alert('Category and English Item Name are required.');
+          return;
+        }
+        if (!nameAr) {
+          nameAr = await translateText(nameEn);
+          document.getElementById('inpNameAr').value = nameAr;
+        }
+
+        const editId = document.getElementById('editId').value;
+        const payload = {
+          id: editId ? Number(editId) : Date.now(),
+          category: cat,
+          sub_category: subCat,
+          name_en: nameEn,
+          name_ar: nameAr,
+          image_url: imgUrl,
+          size: sizes[0] ? sizes[0].name_en : '',
+          size_ar: sizes[0] ? sizes[0].name_ar : '',
+          price: isNaN(price) ? 0 : price,
+          offer_percent: offerPct,
+          variants: sizes,
+          active: active,
+          time_from: timeFrom,
+          time_to: timeTo,
+          days: days,
+          updated_at: new Date().toISOString()
+        };
+
+        try {
+          const res = await fetch(SB_URL + '/rest/v1/wa_menu_items', {
+            method: 'POST',
+            headers: Object.assign({}, sbHeaders(), { 'Prefer': 'resolution=merge-duplicates,return=representation' }),
+            body: JSON.stringify(payload)
+          });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          resetForm();
+          await loadAll();
+        } catch (e) {
+          alert('Save error: ' + e.message);
+        }
+      }
+
+      function editRow(id) {
+        const it = items.find(x => Number(x.id) === Number(id));
+        if (!it) return;
+        resetForm();
+        document.getElementById('editId').value = it.id;
+        document.getElementById('formTitle').innerText = '✏️ Edit Menu Item';
+        document.getElementById('inpCat').value = it.category || '';
+        document.getElementById('inpSubCat').value = it.sub_category || '';
+        document.getElementById('inpImageUrl').value = it.image_url || '';
+        if (it.image_url) {
+          document.getElementById('photoPreview').innerHTML = '<img src="' + it.image_url + '" style="height:44px; border-radius:6px;" />';
+        }
+        document.getElementById('inpNameEn').value = it.name_en || '';
+        document.getElementById('inpNameAr').value = it.name_ar || '';
+        document.getElementById('inpNameAr').dataset.manual = it.name_ar ? 'true' : '';
+        document.getElementById('inpPrice').value = it.price != null ? it.price : '';
+        document.getElementById('inpOffer').value = it.offer_percent != null ? it.offer_percent : 0;
+        document.getElementById('selActive').value = it.active === false ? '0' : '1';
+        document.getElementById('inpTimeFrom').value = it.time_from || '';
+        document.getElementById('inpTimeTo').value = it.time_to || '';
+        const dSet = new Set(Array.isArray(it.days) ? it.days.map(Number) : []);
+        document.querySelectorAll('#daysBox input[type="checkbox"]').forEach(b => { b.checked = dSet.has(Number(b.value)); });
+        if (Array.isArray(it.variants)) it.variants.forEach(addSizeRow);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      async function toggleRowActive(it) {
+        try {
+          await fetch(SB_URL + '/rest/v1/wa_menu_items?id=eq.' + it.id, {
+            method: 'PATCH',
+            headers: sbHeaders(),
+            body: JSON.stringify({ active: !(it.active !== false) })
+          });
+          await loadAll();
+        } catch (e) {
+          alert('Error: ' + e.message);
+        }
+      }
+
+      async function deleteRow(id) {
+        if (!confirm('Delete this item?')) return;
+        try {
+          await fetch(SB_URL + '/rest/v1/wa_menu_items?id=eq.' + id, {
+            method: 'DELETE',
+            headers: sbHeaders()
+          });
+          await loadAll();
+        } catch (e) {
+          alert('Error: ' + e.message);
+        }
+      }
+
+      function esc(s) {
+        return String(s || '').replace(/&/g, '&').replace(/</g, '<').replace(/>/g, '>');
+      }
+
+      function refreshLists() {
+        const cats = [...new Set(items.map(i => (i.category || '').trim()).filter(Boolean))];
+        const subs = [...new Set(items.map(i => (i.sub_category || '').trim()).filter(Boolean))];
+        document.getElementById('catList').innerHTML = cats.map(c => '<option value="' + esc(c) + '"></option>').join('');
+        document.getElementById('subCatList').innerHTML = subs.map(s => '<option value="' + esc(s) + '"></option>').join('');
+      }
+
+      function renderTable() {
+        document.getElementById('itemCount').innerText = String(items.length);
+        const tb = document.getElementById('itemsBody');
+        tb.innerHTML = '';
+        if (!items.length) {
+          tb.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:16px; color:#94a3b8;">No items yet.</td></tr>';
+          return;
+        }
+        items.forEach(it => {
+          const tr = document.createElement('tr');
+          const isAct = it.active !== false;
+          const off = parseFloat(it.offer_percent) || 0;
+          const basePr = parseFloat(it.price) || 0;
+          const netPr = off > 0 ? (basePr * (1 - off / 100)) : basePr;
+          const vTxt = Array.isArray(it.variants) && it.variants.length
+            ? '<br><span style="color:#38bdf8; font-size:11px;">Sizes: ' + it.variants.map(v => esc(v.name_en) + ' (' + (parseFloat(v.price) || 0).toFixed(2) + ')').join(', ') + '</span>'
+            : '';
+          const sched = ((it.time_from || it.time_to) ? ((it.time_from || '00:00') + '-' + (it.time_to || '23:59')) : 'All Day') +
+            ' | ' + ((Array.isArray(it.days) && it.days.length) ? it.days.map(d => DAY_NAMES[d]).join(',') : 'All Days');
+
+          tr.innerHTML =
+            '<td><b>' + esc(it.category) + '</b><br><span style="color:#fde047;">' + esc(it.sub_category) + '</span></td>' +
+            '<td>' + (it.image_url ? '<img src="' + it.image_url + '" style="width:28px;height:28px;object-fit:cover;border-radius:4px;vertical-align:middle;margin-right:6px;" />' : '') +
+              '<b>' + esc(it.name_en) + '</b><br><span style="color:#94a3b8;">' + esc(it.name_ar) + '</span>' + vTxt + '</td>' +
+            '<td><b style="color:#4ade80;">' + netPr.toFixed(2) + ' SAR</b>' + (off > 0 ? '<br><span class="offer-tag">' + off + '% OFF (was ' + basePr.toFixed(2) + ')</span>' : '') + '</td>' +
+            '<td style="font-size:11px;">' + esc(sched) + '</td>' +
+            '<td><span class="' + (isAct ? 'badge-on' : 'badge-off') + '">' + (isAct ? 'ACTIVE' : 'INACTIVE') + '</span></td>' +
+            '<td style="white-space:nowrap;"></td>';
+
+          const tdAct = tr.lastChild;
+          const bTog = document.createElement('button');
+          bTog.type = 'button'; bTog.className = 'act-btn btn-amber'; bTog.innerText = isAct ? 'Off' : 'On';
+          bTog.addEventListener('click', () => toggleRowActive(it));
+
+          const bEd = document.createElement('button');
+          bEd.type = 'button'; bEd.className = 'act-btn btn-blue'; bEd.innerText = 'Edit';
+          bEd.addEventListener('click', () => editRow(it.id));
+
+          const bDel = document.createElement('button');
+          bDel.type = 'button'; bDel.className = 'act-btn btn-red'; bDel.innerText = '✕';
+          bDel.addEventListener('click', () => deleteRow(it.id));
+
+          tdAct.appendChild(bTog); tdAct.appendChild(bEd); tdAct.appendChild(bDel);
+          tb.appendChild(tr);
+        });
+      }
+
+      document.getElementById('btnReload').addEventListener('click', loadAll);
+      document.getElementById('btnSaveSettings').addEventListener('click', saveSettings);
+      document.getElementById('inpPhotoFile').addEventListener('change', handlePhoto);
+      document.getElementById('btnRemovePhoto').addEventListener('click', () => {
+        document.getElementById('inpImageUrl').value = '';
+        document.getElementById('inpPhotoFile').value = '';
+        document.getElementById('photoPreview').innerHTML = 'No Photo';
+      });
+      document.getElementById('inpNameEn').addEventListener('input', () => onNameEnInput(false));
+      document.getElementById('inpNameEn').addEventListener('blur', () => onNameEnInput(true));
+      document.getElementById('inpNameAr').addEventListener('keydown', handleArKey);
+      document.getElementById('inpNameAr').addEventListener('input', function() { this.dataset.manual = 'true'; });
+      document.getElementById('btnArKbd').addEventListener('click', function() {
+        arKbdOn = !arKbdOn;
+        this.innerText = arKbdOn ? '⌨️ AR ON' : '⌨️ EN';
+        this.className = arKbdOn ? 'btn btn-ar-on' : 'btn';
+      });
+      document.getElementById('btnForceTr').addEventListener('click', () => onNameEnInput(true));
+      document.getElementById('btnAdd4Sizes').addEventListener('click', addFourDefaultSizes);
+      document.getElementById('btnAddSize').addEventListener('click', () => addSizeRow());
+      document.getElementById('btnSaveItem').addEventListener('click', saveItem);
+      document.getElementById('btnResetForm').addEventListener('click', resetForm);
+
+      window.addEventListener('DOMContentLoaded', loadAll);
+    })();
+  </script>
+</body>
+</html>
