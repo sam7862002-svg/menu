@@ -6,7 +6,8 @@
   <title>Pre-Order Menu</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Roboto, sans-serif; }
-    body { background: #0f172a; color: #f8fafc; min-height: 100vh; padding-bottom: 105px; }
+    body { background: #0f172a; color: #f8fafc; min-height: 100vh; padding-bottom: 115px; }
+
     header {
       background: linear-gradient(90deg, #0f172a, #1e293b);
       border-bottom: 2px solid #475569; padding: 12px 16px;
@@ -19,10 +20,12 @@
       background: #0f172a; color: #38bdf8; border: 1.5px solid #0284c7;
       padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 800; cursor: pointer;
     }
-    .container { max-width: 1060px; margin: 12px auto; padding: 0 12px; display: flex; flex-direction: column; gap: 12px; }
+
+    .container { max-width: 1100px; margin: 12px auto; padding: 0 12px; display: flex; flex-direction: column; gap: 12px; }
     .sec-card { background: #1e293b; border: 1.5px solid #334155; border-radius: 12px; padding: 12px; }
     .sec-title { font-size: 12px; font-weight: 900; color: #94a3b8; margin-bottom: 8px; }
 
+    /* Top Category Bar (No ALL) */
     .cat-grid { display: flex; gap: 8px; flex-wrap: wrap; }
     .cat-btn {
       padding: 10px 16px; border-radius: 9px; border: 2px solid #fbbf24;
@@ -31,17 +34,30 @@
     }
     .cat-btn.active { background: linear-gradient(135deg, #06b6d4, #2563eb); border-color: #fff; }
 
-    .subcat-grid { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
-    .subcat-btn {
-      padding: 9px 15px; border-radius: 9px; border: 1.5px solid #38bdf8;
-      background: #1e3a8a; color: #fff; font-size: 13px; font-weight: 900; cursor: pointer;
+    /* Item Cards Grid */
+    .items-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px;
     }
+    .item-card {
+      background: #0f172a; border: 1.5px solid #334155; border-radius: 11px;
+      padding: 10px; cursor: pointer; display: flex; flex-direction: column; gap: 6px;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+    .item-card:hover { border-color: #38bdf8; transform: translateY(-1px); }
+    .item-img { width: 100%; height: 95px; object-fit: cover; border-radius: 8px; border: 1px solid #1e293b; }
+    .item-title { font-size: 13.5px; font-weight: 900; color: #fff; }
+    .item-ar { font-size: 12px; color: #fde047; font-weight: 800; }
+    .item-pr { font-size: 13px; color: #4ade80; font-weight: 900; margin-top: auto; }
+    .old-p { text-decoration: line-through; color: #94a3b8; font-size: 11px; margin-left: 4px; }
+    .off-tag { background: #78350f; color: #fde047; padding: 1px 5px; border-radius: 4px; font-size: 10px; margin-left: 4px; }
 
+    /* Bottom Bar */
     .cart-bar {
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
       background: #0f172a; border-top: 2px solid #10b981;
       padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
     }
+    .vat-mini { font-size: 11px; color: #cbd5e1; font-weight: 700; }
     .bar-btns { display: flex; gap: 7px; align-items: center; flex-wrap: wrap; }
     .btn-clear {
       background: #7f1d1d; color: #fecaca; border: 1.5px solid #f87171;
@@ -56,6 +72,7 @@
       padding: 9px 15px; border-radius: 9px; font-size: 13px; font-weight: 900; cursor: pointer;
     }
 
+    /* Modals */
     .modal {
       display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.78);
       z-index: 60; justify-content: center; align-items: center; padding: 12px;
@@ -71,22 +88,13 @@
     }
     .close-x { background: #334155; color: #fff; border: none; width: 30px; height: 30px; border-radius: 999px; font-weight: 900; cursor: pointer; }
 
-    .popup-card {
-      background: #0f172a; border: 1.5px solid #334155; border-radius: 10px;
-      padding: 10px 12px; margin-bottom: 8px;
-      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    .size-choice-btn {
+      width: 100%; text-align: left; padding: 11px 13px; margin-bottom: 8px;
+      border-radius: 9px; border: 1.5px solid #475569; background: #0f172a; color: #fff;
+      font-size: 13px; font-weight: 900; cursor: pointer;
+      display: flex; justify-content: space-between; align-items: center;
     }
-    .p-img { width: 52px; height: 52px; object-fit: cover; border-radius: 8px; border: 1px solid #334155; flex-shrink: 0; }
-    .p-name { font-size: 13.5px; font-weight: 900; color: #fff; }
-    .p-sub { font-size: 11.5px; color: #fde047; font-weight: 700; }
-    .p-price { font-size: 13.5px; font-weight: 900; color: #4ade80; margin-top: 3px; }
-    .old-p { text-decoration: line-through; color: #94a3b8; font-size: 11.5px; margin-left: 5px; }
-    .off-pill { background: #78350f; color: #fde047; padding: 1px 6px; border-radius: 4px; font-size: 10.5px; margin-left: 5px; }
-    .sz-sel { padding: 5px 7px; border-radius: 6px; border: 1px solid #475569; background: #1e293b; color: #fff; font-size: 11.5px; font-weight: 800; margin-top: 5px; }
-    .btn-add {
-      background: #10b981; color: #0f172a; border: none; padding: 8px 13px;
-      border-radius: 8px; font-size: 12px; font-weight: 900; cursor: pointer; white-space: nowrap;
-    }
+    .size-choice-btn:hover { border-color: #10b981; background: #132238; }
 
     .lbl { display: block; font-size: 11.5px; font-weight: 800; color: #94a3b8; margin: 8px 0 4px; }
     .inp, .sel {
@@ -99,33 +107,39 @@
       width: 24px; height: 24px; border-radius: 5px; border: 1px solid #64748b;
       background: #334155; color: #fff; font-weight: 900; cursor: pointer;
     }
+    .bill-box {
+      background: #0f172a; border: 1px dashed #64748b; border-radius: 8px;
+      padding: 10px; margin-top: 10px; font-size: 12.5px;
+    }
+    .bill-line { display: flex; justify-content: space-between; margin-bottom: 4px; }
   </style>
 </head>
 <body>
   <header>
     <div>
       <div class="store-name" id="dispShopName">PRE-ORDER MENU</div>
-      <div class="store-sub" id="dispShopSub">Order ahead before arrival</div>
+      <div class="store-sub" id="dispShopSub">Pre-order before arrival</div>
     </div>
     <button type="button" class="btn-lang" id="btnLang">عربي / EN</button>
   </header>
 
   <div class="container">
     <div class="sec-card">
-      <div class="sec-title" id="lblMainCats">1. Choose Category</div>
-      <div class="cat-grid" id="mainCatsGrid"></div>
+      <div class="sec-title" id="lblCats">1. Choose Category</div>
+      <div class="cat-grid" id="catsGrid"></div>
     </div>
 
-    <div class="sec-card" id="subCatCard" style="display:none;">
-      <div class="sec-title" id="lblSubCats">2. Choose Sub-Category (Tap to view items)</div>
-      <div class="subcat-grid" id="subCatsGrid"></div>
+    <div class="sec-card">
+      <div class="sec-title" id="lblItems">2. Tap an Item Card to Choose Size</div>
+      <div class="items-grid" id="itemsGrid"></div>
     </div>
   </div>
 
   <div class="cart-bar">
     <div>
-      <div style="font-size:11px; color:#94a3b8; font-weight:800;" id="dispItemsCount">Items: 0</div>
-      <div style="font-size:16px; color:#4ade80; font-weight:900;" id="dispTotal">Total: 0.00 SAR</div>
+      <div style="font-size:11px; color:#94a3b8; font-weight:800;" id="dispCount">Items: 0</div>
+      <div style="font-size:16px; color:#4ade80; font-weight:900;" id="dispGrandTotal">Total: 0.00 SAR</div>
+      <div class="vat-mini" id="dispVatBreakdown">Before VAT: 0.00 | VAT 15%: 0.00</div>
     </div>
     <div class="bar-btns">
       <button type="button" class="btn-clear" id="btnClearCart">🗑️ Clear</button>
@@ -134,51 +148,72 @@
     </div>
   </div>
 
-  <div class="modal" id="itemsPopupModal">
+  <!-- POPUP 1: SIZE SELECTION FOR SELECTED ITEM CARD -->
+  <div class="modal" id="sizeModal">
     <div class="modal-box">
       <div class="modal-head">
-        <h3 style="color:#fde047; font-size:15px;" id="itemsPopupTitle">Items</h3>
-        <button type="button" class="close-x" id="btnCloseItemsPopup">✕</button>
+        <h3 style="color:#fde047; font-size:15px;" id="sizeModalTitle">Select Size</h3>
+        <button type="button" class="close-x" id="btnCloseSizeModal">✕</button>
       </div>
-      <div id="itemsPopupList"></div>
+      <div id="sizeChoicesList"></div>
     </div>
   </div>
 
-  <div class="modal" id="cartPopupModal">
+  <!-- POPUP 2: CART & BILL DETAILS -->
+  <div class="modal" id="cartModal">
     <div class="modal-box">
       <div class="modal-head">
-        <h3 style="color:#34d399; font-size:15px;">🛒 Your Order</h3>
-        <button type="button" class="close-x" id="btnCloseCartPopup">✕</button>
+        <h3 style="color:#34d399; font-size:15px;" id="cartModalTitle">🧾 Order Bill</h3>
+        <button type="button" class="close-x" id="btnCloseCartModal">✕</button>
       </div>
+
       <div id="cartTableWrap"></div>
 
-      <label class="lbl">Your Name / الاسم</label>
-      <input type="text" id="inpName" class="inp" placeholder="e.g. Ali / علي" />
+      <div class="row-2" style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <div>
+          <label class="lbl" id="lblCustName">Customer Name / الاسم</label>
+          <input type="text" id="inpCustName" class="inp" placeholder="e.g. Ali" />
+        </div>
+        <div>
+          <label class="lbl" id="lblCustPhone">Customer Mobile / الجوال</label>
+          <input type="tel" id="inpCustPhone" class="inp" placeholder="05XXXXXXXX" />
+        </div>
+      </div>
 
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
         <div>
-          <label class="lbl">Type / النوع</label>
-          <select id="selType" class="sel">
+          <label class="lbl" id="lblOrderType">Order Type / النوع</label>
+          <select id="selOrderType" class="sel">
             <option value="DINE-IN">🍽️ Dine-In / محلي</option>
             <option value="PICKUP">🛍️ Pickup / استلام</option>
           </select>
         </div>
         <div>
-          <label class="lbl">Arrival Time / الوصول</label>
-          <input type="text" id="inpArrival" class="inp" placeholder="e.g. 15 mins / 8:00 PM" />
+          <label class="lbl" id="lblArrival">Arrival Time / الوصول</label>
+          <input type="text" id="inpArrival" class="inp" placeholder="e.g. 15 mins" />
         </div>
       </div>
 
-      <label class="lbl">Notes / ملاحظات</label>
+      <label class="lbl" id="lblNote">Notes / ملاحظات</label>
       <input type="text" id="inpNote" class="inp" placeholder="Optional notes..." />
 
-      <div style="display:flex; justify-content:space-between; margin-top:12px; padding-top:8px; border-top:1px dashed #475569; font-size:15px; font-weight:900;">
-        <span>Total:</span>
-        <span id="popupTotalVal" style="color:#4ade80;">0.00 SAR</span>
+      <div class="bill-box">
+        <div class="bill-line">
+          <span id="lblSubTotal">Subtotal (Excl. 15% VAT):</span>
+          <b id="billSubVal">0.00 SAR</b>
+        </div>
+        <div class="bill-line">
+          <span id="lblVat15">VAT 15% (الضريبة ١٥٪):</span>
+          <b id="billVatVal">0.00 SAR</b>
+        </div>
+        <div class="bill-line" style="font-size:14.5px; border-top:1px dashed #475569; padding-top:6px; margin-top:4px; color:#4ade80;">
+          <span id="lblGrandTotal">Grand Total (Inc. VAT):</span>
+          <b id="billGrandVal">0.00 SAR</b>
+        </div>
       </div>
 
-      <button type="button" class="btn-wa" style="width:100%; margin-top:12px;" id="btnConfirmSendWa">
-        📲 Send WhatsApp Order
+      <button type="button" class="btn-wa" style="width:100%; margin-top:12px;" id="btnConfirmWa">
+        📲 Send WhatsApp Bill
       </button>
     </div>
   </div>
@@ -189,7 +224,7 @@
       const SB_KEY = "sb_publishable_TNhOZnpYuthYHmSJSlyhaw_R6RS1jcY";
 
       let uiLang = 'en';
-      let shop = { shop_name: 'PRE-ORDER MENU', wa_phone: '' };
+      let shop = { shop_name: 'PRE-ORDER MENU', shop_name_ar: '', wa_phone: '', shop_phone: '', vat_number: '' };
       let allItems = [];
       let selectedCat = '';
       let cart = [];
@@ -200,6 +235,9 @@
 
       function isAvailableNow(it) {
         if (it.active === false) return false;
+        const hasCustom = (it.is_all_day === false) || Boolean(it.time_from || it.time_to) || (Array.isArray(it.days) && it.days.length > 0);
+        if (!hasCustom) return true;
+
         const now = new Date();
         if (Array.isArray(it.days) && it.days.length > 0) {
           if (!it.days.map(Number).includes(now.getDay())) return false;
@@ -217,13 +255,20 @@
         return true;
       }
 
-      function discountedPrice(basePrice, offerPct) {
-        const p = parseFloat(basePrice) || 0;
+      function netUnitPrice(rawPrice, offerPct) {
+        const p = parseFloat(rawPrice) || 0;
         const off = Math.max(0, Math.min(95, parseFloat(offerPct) || 0));
         return off > 0 ? (p * (1 - off / 100)) : p;
       }
 
-      async function loadFromSupabase() {
+      function calcVatBreakdown(grossTotal) {
+        const gross = parseFloat(grossTotal) || 0;
+        const sub = gross / 1.15;
+        const vat = gross - sub;
+        return { sub, vat, gross };
+      }
+
+      async function loadMenu() {
         try {
           const [sRes, iRes] = await Promise.all([
             fetch(SB_URL + '/rest/v1/wa_menu_settings?id=eq.1', { headers: headers() }),
@@ -231,48 +276,59 @@
           ]);
           const sJson = await sRes.json();
           if (Array.isArray(sJson) && sJson[0]) {
-            shop.shop_name = sJson[0].shop_name || 'PRE-ORDER MENU';
-            shop.wa_phone = String(sJson[0].wa_phone || '').replace(/\D/g, '');
+            shop = {
+              shop_name: sJson[0].shop_name || 'PRE-ORDER MENU',
+              shop_name_ar: sJson[0].shop_name_ar || '',
+              wa_phone: String(sJson[0].wa_phone || '').replace(/\D/g, ''),
+              shop_phone: sJson[0].shop_phone || '',
+              vat_number: sJson[0].vat_number || ''
+            };
           }
           const iJson = await iRes.json();
           allItems = Array.isArray(iJson) ? iJson : [];
         } catch (_) {
           allItems = [];
         }
-        applyHeader();
-        renderMainCats();
+        applyLangTexts();
+        renderCategories();
       }
 
-      function applyHeader() {
-        document.getElementById('dispShopName').innerText = shop.shop_name || 'PRE-ORDER MENU';
-        document.getElementById('dispShopSub').innerText = uiLang === 'ar' ? 'اطلب مسبقاً قبل الوصول' : 'Order ahead before arrival';
+      function applyLangTexts() {
+        const title = (uiLang === 'ar' && shop.shop_name_ar) ? shop.shop_name_ar : (shop.shop_name || 'PRE-ORDER MENU');
+        document.getElementById('dispShopName').innerText = title;
+        document.getElementById('dispShopSub').innerText = uiLang === 'ar' ? 'اطلب مسبقاً قبل الوصول' : 'Pre-order before arrival';
         document.getElementById('btnLang').innerText = uiLang === 'ar' ? 'English' : 'عربي / EN';
-        document.getElementById('lblMainCats').innerText = uiLang === 'ar' ? '١. اختر القسم' : '1. Choose Category';
-        document.getElementById('lblSubCats').innerText = uiLang === 'ar' ? '٢. اختر النوع الفرعي (اضغط لعرض الأصناف)' : '2. Choose Sub-Category (Tap to view items)';
+        document.getElementById('lblCats').innerText = uiLang === 'ar' ? '١. اختر القسم' : '1. Choose Category';
+        document.getElementById('lblItems').innerText = uiLang === 'ar' ? '٢. اضغط على الصنف لاختيار الحجم' : '2. Tap an Item Card to Choose Size';
         document.getElementById('btnClearCart').innerText = uiLang === 'ar' ? '🗑️ مسح' : '🗑️ Clear';
-        document.getElementById('btnSendWaDirect').innerText = uiLang === 'ar' ? '📲 إرسال طلب واتساب' : '📲 Send WhatsApp Order';
+        document.getElementById('btnSendWaDirect').innerText = uiLang === 'ar' ? '📲 إرسال الفاتورة واتساب' : '📲 Send WhatsApp Order';
       }
 
       function toggleLang() {
         uiLang = uiLang === 'en' ? 'ar' : 'en';
         document.documentElement.dir = uiLang === 'ar' ? 'rtl' : 'ltr';
-        applyHeader();
-        renderMainCats();
-        if (selectedCat) renderSubCats(selectedCat);
-        updateCartBar();
+        applyLangTexts();
+        renderCategories();
+        renderItemCards();
+        updateTotalsUI();
       }
 
-      function renderMainCats() {
+      function renderCategories() {
         const avail = allItems.filter(isAvailableNow);
-        const cats = [...new Set(avail.map(i => (i.category || '').trim()).filter(Boolean))];
-        const grid = document.getElementById('mainCatsGrid');
+        const cats = [...new Set(avail.map(i => (i.category || '').trim().toUpperCase()).filter(Boolean))];
+        const grid = document.getElementById('catsGrid');
         grid.innerHTML = '';
+
         if (!cats.length) {
-          grid.innerHTML = '<span style="color:#94a3b8; font-size:12.5px;">No items available at this time.</span>';
-          document.getElementById('subCatCard').style.display = 'none';
+          grid.innerHTML = '<span style="color:#94a3b8; font-size:12.5px;">No items available right now.</span>';
+          document.getElementById('itemsGrid').innerHTML = '';
           return;
         }
-        if (!selectedCat || !cats.includes(selectedCat)) selectedCat = cats[0];
+
+        if (!selectedCat || !cats.includes(selectedCat)) {
+          selectedCat = cats[0];
+        }
+
         cats.forEach(c => {
           const btn = document.createElement('button');
           btn.type = 'button';
@@ -280,166 +336,138 @@
           btn.innerText = c;
           btn.addEventListener('click', () => {
             selectedCat = c;
-            renderMainCats();
-            renderSubCats(c);
+            renderCategories();
+            renderItemCards();
           });
           grid.appendChild(btn);
         });
-        renderSubCats(selectedCat);
-      }
 
-      function renderSubCats(catName) {
-        const subCard = document.getElementById('subCatCard');
-        const grid = document.getElementById('subCatsGrid');
-        const avail = allItems.filter(i => isAvailableNow(i) && (i.category || '').trim() === catName);
-        const subs = [...new Set(avail.map(i => (i.sub_category || 'General').trim()).filter(Boolean))];
-        grid.innerHTML = '';
-        if (!subs.length) {
-          subCard.style.display = 'none';
-          return;
-        }
-        subCard.style.display = 'block';
-        subs.forEach(sub => {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'subcat-btn';
-          btn.innerText = sub;
-          btn.addEventListener('click', () => openPopup(catName, sub));
-          grid.appendChild(btn);
-        });
+        renderItemCards();
       }
 
       function esc(s) {
-        return String(s || '').replace(/&/g, '&').replace(/</g, '<').replace(/>/g, '>');
+        return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
       }
 
-      function openPopup(catName, subName) {
-        document.getElementById('itemsPopupTitle').innerText = catName + ' → ' + subName;
-        const list = document.getElementById('itemsPopupList');
-        list.innerHTML = '';
-        const matching = allItems.filter(i => isAvailableNow(i) && (i.category || '').trim() === catName && (i.sub_category || 'General').trim() === subName);
+      function renderItemCards() {
+        const grid = document.getElementById('itemsGrid');
+        grid.innerHTML = '';
+        const list = allItems.filter(i => isAvailableNow(i) && (i.category || '').trim().toUpperCase() === selectedCat);
 
-        matching.forEach(it => {
+        list.forEach(it => {
           const card = document.createElement('div');
-          card.className = 'popup-card';
+          card.className = 'item-card';
 
           const mainN = uiLang === 'ar' && it.name_ar ? it.name_ar : it.name_en;
           const subN = uiLang === 'ar' ? it.name_en : (it.name_ar || '');
           const off = parseFloat(it.offer_percent) || 0;
           const vars = Array.isArray(it.variants) ? it.variants : [];
+          const rawStart = vars.length > 0 ? (parseFloat(vars[0].price) || 0) : (parseFloat(it.price) || 0);
+          const netStart = netUnitPrice(rawStart, off);
 
-          let selEl = null;
-          let initBase = parseFloat(it.price) || 0;
-          let initSizeEn = it.size || '';
-          let initSizeAr = it.size_ar || '';
-          if (vars.length > 0) {
-            initBase = parseFloat(vars[0].price) || 0;
-            initSizeEn = vars[0].name_en || '';
-            initSizeAr = vars[0].name_ar || '';
-          }
+          card.innerHTML =
+            (it.image_url ? '<img src="' + it.image_url + '" class="item-img" />' : '') +
+            '<div class="item-title">' + esc(mainN) + '</div>' +
+            (subN ? '<div class="item-ar">' + esc(subN) + '</div>' : '') +
+            '<div class="item-pr">' + netStart.toFixed(2) + ' SAR' +
+              (off > 0 ? '<span class="old-p">' + rawStart.toFixed(2) + '</span><span class="off-tag">' + off + '%</span>' : '') +
+            '</div>';
 
-          const left = document.createElement('div');
-          left.style.flex = '1';
-          const priceLine = document.createElement('div');
-          priceLine.className = 'p-price';
-
-          function refreshPriceLabel(rawPrice) {
-            const net = discountedPrice(rawPrice, off);
-            priceLine.innerHTML = net.toFixed(2) + ' SAR' +
-              (off > 0 ? '<span class="old-p">' + (parseFloat(rawPrice) || 0).toFixed(2) + '</span><span class="off-pill">' + off + '% OFF</span>' : '');
-          }
-          refreshPriceLabel(initBase);
-
-          left.innerHTML =
-            (it.image_url ? '<img src="' + it.image_url + '" class="p-img" style="float:' + (uiLang === 'ar' ? 'left;margin-left:8px;' : 'right;margin-left:8px;') + '" />' : '') +
-            '<div class="p-name">' + esc(mainN) + '</div>' +
-            (subN ? '<div class="p-sub">' + esc(subN) + '</div>' : '');
-          left.appendChild(priceLine);
-
-          if (vars.length > 0) {
-            selEl = document.createElement('select');
-            selEl.className = 'sz-sel';
-            vars.forEach((v, idx) => {
-              const opt = document.createElement('option');
-              opt.value = String(idx);
-              const sLabel = uiLang === 'ar' && v.name_ar ? v.name_ar : v.name_en;
-              opt.innerText = sLabel + ' — ' + discountedPrice(v.price, off).toFixed(2) + ' SAR';
-              selEl.appendChild(opt);
-            });
-            selEl.addEventListener('change', () => {
-              const chosen = vars[Number(selEl.value)] || vars[0];
-              refreshPriceLabel(chosen.price);
-            });
-            left.appendChild(selEl);
-          }
-
-          const addBtn = document.createElement('button');
-          addBtn.type = 'button';
-          addBtn.className = 'btn-add';
-          addBtn.innerText = uiLang === 'ar' ? '+ أضف' : '+ Add';
-          addBtn.addEventListener('click', () => {
-            let chosenPrice = initBase;
-            let chosenSzEn = initSizeEn;
-            let chosenSzAr = initSizeAr;
-            if (vars.length > 0 && selEl) {
-              const v = vars[Number(selEl.value)] || vars[0];
-              chosenPrice = parseFloat(v.price) || 0;
-              chosenSzEn = v.name_en || '';
-              chosenSzAr = v.name_ar || '';
-            }
-            const finalUnit = discountedPrice(chosenPrice, off);
-            const key = String(it.id) + '__' + chosenSzEn;
-            const ex = cart.find(c => c.key === key);
-            if (ex) ex.qty += 1;
-            else cart.push({
-              key,
-              name_en: it.name_en || '',
-              name_ar: it.name_ar || '',
-              size_en: chosenSzEn,
-              size_ar: chosenSzAr,
-              price: finalUnit,
-              qty: 1
-            });
-            updateCartBar();
-            addBtn.innerText = '✓ Added';
-            setTimeout(() => { addBtn.innerText = uiLang === 'ar' ? '+ أضف' : '+ Add'; }, 450);
-          });
-
-          card.appendChild(left);
-          card.appendChild(addBtn);
-          list.appendChild(card);
+          card.addEventListener('click', () => openSizePopup(it));
+          grid.appendChild(card);
         });
-
-        document.getElementById('itemsPopupModal').classList.add('open');
       }
 
-      function getCartTotal() {
+      function openSizePopup(it) {
+        const listEl = document.getElementById('sizeChoicesList');
+        const titleN = uiLang === 'ar' && it.name_ar ? it.name_ar : it.name_en;
+        document.getElementById('sizeModalTitle').innerText = titleN;
+        listEl.innerHTML = '';
+
+        const off = parseFloat(it.offer_percent) || 0;
+        const vars = Array.isArray(it.variants) ? it.variants : [];
+        const choices = vars.length > 0
+          ? vars.map(v => ({
+              size_en: v.name_en || 'SIZE',
+              size_ar: v.name_ar || '',
+              rawPrice: parseFloat(v.price) || 0
+            }))
+          : [{
+              size_en: it.size || 'STANDARD',
+              size_ar: it.size_ar || '',
+              rawPrice: parseFloat(it.price) || 0
+            }];
+
+        choices.forEach(ch => {
+          const unitNet = netUnitPrice(ch.rawPrice, off);
+          const szLabel = (uiLang === 'ar' && ch.size_ar) ? ch.size_ar : ch.size_en;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'size-choice-btn';
+          btn.innerHTML =
+            '<span>' + esc(szLabel) + (off > 0 ? ' <span class="off-tag">' + off + '% OFF</span>' : '') + '</span>' +
+            '<span style="color:#4ade80;">' + unitNet.toFixed(2) + ' SAR</span>';
+
+          btn.addEventListener('click', () => {
+            addToCart(it, ch.size_en, ch.size_ar, unitNet);
+            document.getElementById('sizeModal').classList.remove('open');
+          });
+          listEl.appendChild(btn);
+        });
+
+        document.getElementById('sizeModal').classList.add('open');
+      }
+
+      function addToCart(it, sizeEn, sizeAr, unitPrice) {
+        const key = String(it.id) + '__' + String(sizeEn || '');
+        const ex = cart.find(c => c.key === key);
+        if (ex) ex.qty += 1;
+        else cart.push({
+          key,
+          name_en: it.name_en || '',
+          name_ar: it.name_ar || '',
+          size_en: sizeEn || '',
+          size_ar: sizeAr || '',
+          price: parseFloat(unitPrice) || 0,
+          qty: 1
+        });
+        updateTotalsUI();
+      }
+
+      function getGrandTotal() {
         return cart.reduce((s, i) => s + (i.price * i.qty), 0);
       }
 
-      function updateCartBar() {
+      function updateTotalsUI() {
         const cnt = cart.reduce((s, i) => s + i.qty, 0);
-        const tot = getCartTotal().toFixed(2);
+        const { sub, vat, gross } = calcVatBreakdown(getGrandTotal());
+
         document.getElementById('cartBadge').innerText = String(cnt);
-        document.getElementById('dispItemsCount').innerText = (uiLang === 'ar' ? 'الأصناف: ' : 'Items: ') + cnt;
-        document.getElementById('dispTotal').innerText = (uiLang === 'ar' ? 'الإجمالي: ' : 'Total: ') + tot + ' SAR';
-        document.getElementById('popupTotalVal').innerText = tot + ' SAR';
+        document.getElementById('dispCount').innerText = (uiLang === 'ar' ? 'الأصناف: ' : 'Items: ') + cnt;
+        document.getElementById('dispGrandTotal').innerText = (uiLang === 'ar' ? 'الإجمالي: ' : 'Total: ') + gross.toFixed(2) + ' SAR';
+        document.getElementById('dispVatBreakdown').innerText =
+          (uiLang === 'ar' ? 'قبل الضريبة: ' : 'Excl. VAT: ') + sub.toFixed(2) +
+          ' | ' + (uiLang === 'ar' ? 'ضريبة ١٥٪: ' : 'VAT 15%: ') + vat.toFixed(2);
+
+        document.getElementById('billSubVal').innerText = sub.toFixed(2) + ' SAR';
+        document.getElementById('billVatVal').innerText = vat.toFixed(2) + ' SAR';
+        document.getElementById('billGrandVal').innerText = gross.toFixed(2) + ' SAR';
       }
 
       function clearCart() {
         cart = [];
-        updateCartBar();
+        updateTotalsUI();
         renderCartTable();
       }
 
-      function openCartPopup() {
+      function openCartModal() {
         if (!cart.length) {
           alert(uiLang === 'ar' ? 'السلة فارغة!' : 'Cart is empty!');
           return;
         }
         renderCartTable();
-        updateCartBar();
-        document.getElementById('cartPopupModal').classList.add('open');
+        updateTotalsUI();
+        document.getElementById('cartModal').classList.add('open');
       }
 
       function renderCartTable() {
@@ -450,81 +478,104 @@
         }
         wrap.innerHTML = '<table><thead><tr><th>Item</th><th style="text-align:center;">Qty</th><th style="text-align:end;">Total</th></tr></thead><tbody id="cTbody"></tbody></table>';
         const tb = document.getElementById('cTbody');
+
         cart.forEach((it, idx) => {
           const tr = document.createElement('tr');
-          const nm = uiLang === 'ar' && it.name_ar ? it.name_ar : it.name_en;
-          const sz = uiLang === 'ar' && it.size_ar ? it.size_ar : it.size_en;
-          tr.innerHTML = '<td><b>' + esc(nm) + (sz ? ' (' + esc(sz) + ')' : '') + '</b></td><td style="text-align:center;"></td><td style="text-align:end; color:#4ade80; font-weight:900;">' + (it.price * it.qty).toFixed(2) + '</td>';
+          const nm = (uiLang === 'ar' && it.name_ar) ? it.name_ar : it.name_en;
+          const sz = (uiLang === 'ar' && it.size_ar) ? it.size_ar : it.size_en;
+          tr.innerHTML =
+            '<td><b>' + esc(nm) + (sz ? ' (' + esc(sz) + ')' : '') + '</b><br><span style="font-size:10.5px;color:#94a3b8;">' + it.price.toFixed(2) + ' each</span></td>' +
+            '<td style="text-align:center;"></td>' +
+            '<td style="text-align:end; color:#4ade80; font-weight:900;">' + (it.price * it.qty).toFixed(2) + '</td>';
+
           const tdQ = tr.children[1];
           const bDec = document.createElement('button'); bDec.type = 'button'; bDec.className = 'q-btn'; bDec.innerText = '-';
           bDec.addEventListener('click', () => {
             cart[idx].qty -= 1;
             if (cart[idx].qty <= 0) cart.splice(idx, 1);
-            updateCartBar();
+            updateTotalsUI();
             renderCartTable();
           });
+
           const sp = document.createElement('b'); sp.style.margin = '0 6px'; sp.innerText = String(it.qty);
+
           const bInc = document.createElement('button'); bInc.type = 'button'; bInc.className = 'q-btn'; bInc.innerText = '+';
           bInc.addEventListener('click', () => {
             cart[idx].qty += 1;
-            updateCartBar();
+            updateTotalsUI();
             renderCartTable();
           });
+
           tdQ.appendChild(bDec); tdQ.appendChild(sp); tdQ.appendChild(bInc);
           tb.appendChild(tr);
         });
       }
 
-      function sendWhatsApp() {
+      function sendWhatsAppBill() {
         if (!cart.length) return;
         const phone = (shop.wa_phone || '').replace(/\D/g, '');
         if (!phone) {
-          alert('WhatsApp number not set in Admin.');
+          alert('Shop WhatsApp number is not set in menu.html.');
           return;
         }
-        const custName = (document.getElementById('inpName').value || 'Guest').trim();
-        const visitType = document.getElementById('selType').value;
+
+        const custName = (document.getElementById('inpCustName').value || 'Guest').trim();
+        const custPhone = (document.getElementById('inpCustPhone').value || '-').trim();
+        const ordType = document.getElementById('selOrderType').value;
         const arrival = (document.getElementById('inpArrival').value || 'Soon').trim();
         const note = (document.getElementById('inpNote').value || '').trim();
+        const { sub, vat, gross } = calcVatBreakdown(getGrandTotal());
 
         const lines = [
-          '*PRE-ORDER / طلب مسبق*',
-          'Name / الاسم: ' + custName,
-          'Type / النوع: ' + visitType,
-          'Arrival / الوصول: ' + arrival,
-          '------------------------'
+          '*' + (shop.shop_name || 'PRE-ORDER BILL') + (shop.shop_name_ar ? ' / ' + shop.shop_name_ar : '') + '*'
         ];
-        cart.forEach((it, i) => {
-          const n = it.name_en + (it.name_ar ? ' / ' + it.name_ar : '');
-          const s = it.size_en ? ' [' + it.size_en + (it.size_ar ? ' / ' + it.size_ar : '') + ']' : '';
-          lines.push((i + 1) + '. ' + n + s + ' x ' + it.qty + ' = ' + (it.price * it.qty).toFixed(2) + ' SAR');
+        if (shop.shop_phone) lines.push('Shop Tel: ' + shop.shop_phone);
+        if (shop.vat_number) lines.push('VAT No: ' + shop.vat_number);
+        lines.push('================================');
+        lines.push('Customer / الاسم: ' + custName);
+        lines.push('Mobile / الجوال: ' + custPhone);
+        lines.push('Order Type / النوع: ' + ordType);
+        lines.push('Arrival / الوصول: ' + arrival);
+        lines.push('--------------------------------');
+
+        cart.forEach((it, idx) => {
+          const itemTitle = it.name_en + (it.name_ar ? ' / ' + it.name_ar : '');
+          const sizeTitle = it.size_en ? ' [' + it.size_en + (it.size_ar ? ' / ' + it.size_ar : '') + ']' : '';
+          lines.push((idx + 1) + '. ' + itemTitle + sizeTitle);
+          lines.push('   Qty: ' + it.qty + ' x ' + it.price.toFixed(2) + ' = ' + (it.price * it.qty).toFixed(2) + ' SAR');
         });
-        lines.push('------------------------');
-        lines.push('*TOTAL / الإجمالي: ' + getCartTotal().toFixed(2) + ' SAR*');
-        if (note) lines.push('Notes: ' + note);
 
-        window.open('https://wa.me/' + phone + '?text=' + encodeURIComponent(lines.join('\n')), '_blank');
+        lines.push('--------------------------------');
+        lines.push('Subtotal (Excl. VAT): ' + sub.toFixed(2) + ' SAR');
+        lines.push('VAT 15% (الضريبة):   ' + vat.toFixed(2) + ' SAR');
+        lines.push('*GRAND TOTAL:         ' + gross.toFixed(2) + ' SAR*');
+        if (note) lines.push('Notes / ملاحظات: ' + note);
 
+        const waUrl = 'https://wa.me/' + phone + '?text=' + encodeURIComponent(lines.join('\n'));
+        window.open(waUrl, '_blank');
+
+        // Clear cart automatically after sending order
         cart = [];
-        document.getElementById('inpName').value = '';
+        document.getElementById('inpCustName').value = '';
+        document.getElementById('inpCustPhone').value = '';
         document.getElementById('inpArrival').value = '';
         document.getElementById('inpNote').value = '';
-        document.getElementById('cartPopupModal').classList.remove('open');
-        updateCartBar();
+        document.getElementById('cartModal').classList.remove('open');
+        updateTotalsUI();
         renderCartTable();
       }
 
       document.getElementById('btnLang').addEventListener('click', toggleLang);
       document.getElementById('btnClearCart').addEventListener('click', clearCart);
-      document.getElementById('btnOpenCart').addEventListener('click', openCartPopup);
-      document.getElementById('btnSendWaDirect').addEventListener('click', openCartPopup);
-      document.getElementById('btnConfirmSendWa').addEventListener('click', sendWhatsApp);
-      document.getElementById('btnCloseItemsPopup').addEventListener('click', () => document.getElementById('itemsPopupModal').classList.remove('open'));
-      document.getElementById('btnCloseCartPopup').addEventListener('click', () => document.getElementById('cartPopupModal').classList.remove('open'));
+      document.getElementById('btnOpenCart').addEventListener('click', openCartModal);
+      document.getElementById('btnSendWaDirect').addEventListener('click', openCartModal);
+      document.getElementById('btnConfirmWa').addEventListener('click', sendWhatsAppBill);
+      document.getElementById('btnCloseSizeModal').addEventListener('click', () => document.getElementById('sizeModal').classList.remove('open'));
+      document.getElementById('btnCloseCartModal').addEventListener('click', () => document.getElementById('cartModal').classList.remove('open'));
 
       window.addEventListener('DOMContentLoaded', () => {
-        loadFromSupabase();
-        updateCartBar();
+        loadMenu();
+        updateTotalsUI();
       });
     })();
   </script>
