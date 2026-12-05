@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pre-Order Menu</title>
+  <title>Pre-Order Menu / قائمة الطلب المسبق</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Roboto, sans-serif; }
     body { background: #0f172a; color: #f8fafc; min-height: 100vh; padding-bottom: 118px; }
@@ -27,24 +27,24 @@
 
     .cat-grid { display: flex; gap: 8px; flex-wrap: wrap; }
     .cat-btn {
-      padding: 10px 16px; border-radius: 9px; border: 2px solid #fbbf24;
+      padding: 9px 14px; border-radius: 9px; border: 2px solid #fbbf24;
       background: linear-gradient(135deg, #f59e0b, #ea580c);
-      color: #fff; font-size: 13px; font-weight: 900; cursor: pointer;
+      color: #fff; font-size: 12.5px; font-weight: 900; cursor: pointer;
     }
     .cat-btn.active { background: linear-gradient(135deg, #06b6d4, #2563eb); border-color: #fff; }
 
     .items-grid {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 10px;
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px;
     }
     .item-card {
       background: #0f172a; border: 1.5px solid #334155; border-radius: 11px;
-      padding: 11px; cursor: pointer; display: flex; flex-direction: column; gap: 5px;
+      padding: 10px; cursor: pointer; display: flex; flex-direction: column; gap: 4px;
       transition: transform 0.12s ease, border-color 0.12s ease;
     }
     .item-card:hover { border-color: #38bdf8; transform: translateY(-1px); }
-    .item-title { font-size: 14px; font-weight: 900; color: #fff; }
+    .item-title { font-size: 13.5px; font-weight: 900; color: #fff; }
     .item-sub { font-size: 12px; color: #fde047; font-weight: 800; }
-    .item-pr { font-size: 13.5px; color: #4ade80; font-weight: 900; margin-top: 4px; }
+    .item-pr { font-size: 13px; color: #4ade80; font-weight: 900; margin-top: 3px; }
     .old-p { text-decoration: line-through; color: #94a3b8; font-size: 11px; margin-left: 4px; }
     .off-tag { background: #78350f; color: #fde047; padding: 1px 5px; border-radius: 4px; font-size: 10px; margin-left: 4px; }
 
@@ -83,13 +83,18 @@
     }
     .close-x { background: #334155; color: #fff; border: none; width: 30px; height: 30px; border-radius: 999px; font-weight: 900; cursor: pointer; }
 
-    .size-choice-btn {
-      width: 100%; text-align: left; padding: 11px 13px; margin-bottom: 8px;
-      border-radius: 9px; border: 1.5px solid #475569; background: #0f172a; color: #fff;
-      font-size: 13px; font-weight: 900; cursor: pointer;
-      display: flex; justify-content: space-between; align-items: center;
+    /* Compact Small Size Chips */
+    .sizes-chips-wrap {
+      display: flex; flex-wrap: wrap; gap: 7px; margin-top: 4px;
     }
-    .size-choice-btn:hover { border-color: #10b981; background: #132238; }
+    .size-chip-btn {
+      padding: 7px 11px; border-radius: 8px;
+      border: 1.5px solid #38bdf8; background: #0f172a; color: #fff;
+      font-size: 12px; font-weight: 900; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .size-chip-btn:hover { background: #1e3a8a; border-color: #fde047; }
+    .chip-pr { color: #4ade80; font-size: 11.5px; font-weight: 900; }
 
     .lbl { display: block; font-size: 11.5px; font-weight: 800; color: #94a3b8; margin: 8px 0 4px; }
     .inp, .sel {
@@ -125,7 +130,7 @@
     </div>
 
     <div class="sec-card">
-      <div class="sec-title" id="lblItems">2. Tap an Item Card to Choose Size</div>
+      <div class="sec-title" id="lblItems">2. Tap an Item to Choose Size</div>
       <div class="items-grid" id="itemsGrid"></div>
     </div>
   </div>
@@ -134,30 +139,32 @@
     <div>
       <div style="font-size:11px; color:#94a3b8; font-weight:800;" id="dispCount">Items: 0</div>
       <div style="font-size:16px; color:#4ade80; font-weight:900;" id="dispGrandTotal">Total: 0.00 SAR</div>
-      <div class="vat-mini" id="dispVatBreakdown">Before VAT: 0.00 | VAT 15%: 0.00</div>
+      <div class="vat-mini" id="dispVatBreakdown">Subtotal: 0.00 | VAT 15%: 0.00</div>
     </div>
     <div class="bar-btns">
-      <button type="button" class="btn-clear" id="btnClearCart">🗑️ Clear</button>
-      <button type="button" class="btn-review" id="btnOpenCart">🛒 Cart (<span id="cartBadge">0</span>)</button>
-      <button type="button" class="btn-wa" id="btnSendWaDirect">📲 Send WhatsApp Order</button>
+      <button type="button" class="btn-clear" id="btnClearCart">Clear</button>
+      <button type="button" class="btn-review" id="btnOpenCart">Cart (<span id="cartBadge">0</span>)</button>
+      <button type="button" class="btn-wa" id="btnSendWaDirect">Send WhatsApp Order</button>
     </div>
   </div>
 
+  <!-- COMPACT SIZE POPUP -->
   <div class="modal" id="sizeModal">
-    <div class="modal-box">
+    <div class="modal-box" style="max-width:400px;">
       <div class="modal-head">
-        <h3 style="color:#fde047; font-size:15px;" id="sizeModalTitle">Select Size</h3>
-        <button type="button" class="close-x" id="btnCloseSizeModal">✕</button>
+        <h3 style="color:#fde047; font-size:14.5px;" id="sizeModalTitle">Select Size</h3>
+        <button type="button" class="close-x" id="btnCloseSizeModal">X</button>
       </div>
-      <div id="sizeChoicesList"></div>
+      <div class="sizes-chips-wrap" id="sizeChoicesList"></div>
     </div>
   </div>
 
+  <!-- CART & BILL POPUP -->
   <div class="modal" id="cartModal">
     <div class="modal-box">
       <div class="modal-head">
-        <h3 style="color:#34d399; font-size:15px;" id="cartModalTitle">🧾 Order Bill</h3>
-        <button type="button" class="close-x" id="btnCloseCartModal">✕</button>
+        <h3 style="color:#34d399; font-size:15px;" id="cartModalTitle">Order Bill / فاتورة الطلب</h3>
+        <button type="button" class="close-x" id="btnCloseCartModal">X</button>
       </div>
 
       <div id="cartTableWrap"></div>
@@ -165,7 +172,7 @@
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
         <div>
           <label class="lbl" id="lblCustName">Customer Name / الاسم</label>
-          <input type="text" id="inpCustName" class="inp" placeholder="e.g. Ali" />
+          <input type="text" id="inpCustName" class="inp" placeholder="Name / الاسم" />
         </div>
         <div>
           <label class="lbl" id="lblCustPhone">Customer Mobile / الجوال</label>
@@ -177,18 +184,18 @@
         <div>
           <label class="lbl" id="lblOrderType">Order Type / النوع</label>
           <select id="selOrderType" class="sel">
-            <option value="DINE-IN">🍽️ Dine-In / محلي</option>
-            <option value="PICKUP">🛍️ Pickup / استلام</option>
+            <option value="DINE-IN">Dine-In / محلي</option>
+            <option value="PICKUP">Pickup / استلام</option>
           </select>
         </div>
         <div>
           <label class="lbl" id="lblArrival">Arrival Time / الوصول</label>
-          <input type="text" id="inpArrival" class="inp" placeholder="e.g. 15 mins" />
+          <input type="text" id="inpArrival" class="inp" placeholder="15 mins" />
         </div>
       </div>
 
       <label class="lbl" id="lblNote">Notes / ملاحظات</label>
-      <input type="text" id="inpNote" class="inp" placeholder="Optional notes..." />
+      <input type="text" id="inpNote" class="inp" placeholder="Notes / ملاحظات" />
 
       <div class="bill-box">
         <div class="bill-line">
@@ -206,7 +213,7 @@
       </div>
 
       <button type="button" class="btn-wa" style="width:100%; margin-top:12px;" id="btnConfirmWa">
-        📲 Send WhatsApp Bill
+        Send WhatsApp Order / إرسال واتساب
       </button>
     </div>
   </div>
@@ -223,7 +230,11 @@
       let cart = [];
 
       function headers() {
-        return { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY };
+        return {
+          'apikey': SB_KEY,
+          'Authorization': 'Bearer ' + SB_KEY,
+          'Content-Type': 'application/json'
+        };
       }
 
       function isAvailableNow(it) {
@@ -292,9 +303,9 @@
         document.getElementById('dispShopSub').innerText = uiLang === 'ar' ? 'اطلب مسبقاً قبل الوصول' : 'Pre-order before arrival';
         document.getElementById('btnLang').innerText = uiLang === 'ar' ? 'English' : 'عربي / EN';
         document.getElementById('lblCats').innerText = uiLang === 'ar' ? '١. اختر القسم' : '1. Choose Category';
-        document.getElementById('lblItems').innerText = uiLang === 'ar' ? '٢. اضغط على الصنف لاختيار الحجم' : '2. Tap an Item Card to Choose Size';
-        document.getElementById('btnClearCart').innerText = uiLang === 'ar' ? '🗑️ مسح' : '🗑️ Clear';
-        document.getElementById('btnSendWaDirect').innerText = uiLang === 'ar' ? '📲 إرسال الفاتورة واتساب' : '📲 Send WhatsApp Order';
+        document.getElementById('lblItems').innerText = uiLang === 'ar' ? '٢. اضغط على الصنف لاختيار الحجم' : '2. Tap an Item to Choose Size';
+        document.getElementById('btnClearCart').innerText = uiLang === 'ar' ? 'مسح' : 'Clear';
+        document.getElementById('btnSendWaDirect').innerText = uiLang === 'ar' ? 'إرسال طلب واتساب' : 'Send WhatsApp Order';
       }
 
       function toggleLang() {
@@ -314,12 +325,8 @@
           const ar = String(i.category_ar || '').trim();
           const key = en || ar;
           if (!key) return;
-          if (!map.has(key)) {
-            map.set(key, { key, en: en || ar, ar: ar || en });
-          } else {
-            const cur = map.get(key);
-            if (ar && !cur.ar) cur.ar = ar;
-          }
+          if (!map.has(key)) map.set(key, { key, en: en || ar, ar: ar || en });
+          else if (ar && !map.get(key).ar) map.get(key).ar = ar;
         });
         return Array.from(map.values());
       }
@@ -330,14 +337,11 @@
         grid.innerHTML = '';
 
         if (!cats.length) {
-          grid.innerHTML = '<span style="color:#94a3b8; font-size:12.5px;">No items available right now.</span>';
+          grid.innerHTML = '<span style="color:#94a3b8; font-size:12.5px;">No items available.</span>';
           document.getElementById('itemsGrid').innerHTML = '';
           return;
         }
-
-        if (!selectedCatKey || !cats.some(c => c.key === selectedCatKey)) {
-          selectedCatKey = cats[0].key;
-        }
+        if (!selectedCatKey || !cats.some(c => c.key === selectedCatKey)) selectedCatKey = cats[0].key;
 
         cats.forEach(c => {
           const btn = document.createElement('button');
@@ -351,7 +355,6 @@
           });
           grid.appendChild(btn);
         });
-
         renderItemCards();
       }
 
@@ -416,11 +419,8 @@
           const szLabel = (uiLang === 'ar' && ch.size_ar) ? ch.size_ar : ch.size_en;
           const btn = document.createElement('button');
           btn.type = 'button';
-          btn.className = 'size-choice-btn';
-          btn.innerHTML =
-            '<span>' + esc(szLabel) + (off > 0 ? ' <span class="off-tag">' + off + '% OFF</span>' : '') + '</span>' +
-            '<span style="color:#4ade80;">' + unitNet.toFixed(2) + ' SAR</span>';
-
+          btn.className = 'size-chip-btn';
+          btn.innerHTML = '<span>' + esc(szLabel) + '</span><span class="chip-pr">' + unitNet.toFixed(2) + ' SAR</span>';
           btn.addEventListener('click', () => {
             addToCart(it, ch.size_en, ch.size_ar, unitNet);
             document.getElementById('sizeModal').classList.remove('open');
@@ -437,6 +437,8 @@
         if (ex) ex.qty += 1;
         else cart.push({
           key,
+          category: it.category || '',
+          category_ar: it.category_ar || '',
           name_en: it.name_en || '',
           name_ar: it.name_ar || '',
           size_en: sizeEn || '',
@@ -459,7 +461,7 @@
         document.getElementById('dispCount').innerText = (uiLang === 'ar' ? 'الأصناف: ' : 'Items: ') + cnt;
         document.getElementById('dispGrandTotal').innerText = (uiLang === 'ar' ? 'الإجمالي: ' : 'Total: ') + gross.toFixed(2) + ' SAR';
         document.getElementById('dispVatBreakdown').innerText =
-          (uiLang === 'ar' ? 'قبل الضريبة: ' : 'Excl. VAT: ') + sub.toFixed(2) +
+          (uiLang === 'ar' ? 'قبل الضريبة: ' : 'Subtotal: ') + sub.toFixed(2) +
           ' | ' + (uiLang === 'ar' ? 'ضريبة ١٥٪: ' : 'VAT 15%: ') + vat.toFixed(2);
 
         document.getElementById('billSubVal').innerText = sub.toFixed(2) + ' SAR';
@@ -497,7 +499,7 @@
           const nm = (uiLang === 'ar' && it.name_ar) ? it.name_ar : it.name_en;
           const sz = (uiLang === 'ar' && it.size_ar) ? it.size_ar : it.size_en;
           tr.innerHTML =
-            '<td><b>' + esc(nm) + (sz ? ' (' + esc(sz) + ')' : '') + '</b><br><span style="font-size:10.5px;color:#94a3b8;">' + it.price.toFixed(2) + ' each</span></td>' +
+            '<td><b>' + esc(nm) + (sz ? ' (' + esc(sz) + ')' : '') + '</b><br><span style="font-size:10.5px;color:#94a3b8;">' + it.price.toFixed(2) + '</span></td>' +
             '<td style="text-align:center;"></td>' +
             '<td style="text-align:end; color:#4ade80; font-weight:900;">' + (it.price * it.qty).toFixed(2) + '</td>';
 
@@ -524,11 +526,21 @@
         });
       }
 
-      function sendWhatsAppBill() {
+      async function saveOrderToSupabase(orderPayload) {
+        try {
+          await fetch(SB_URL + '/rest/v1/wa_orders', {
+            method: 'POST',
+            headers: headers(),
+            body: JSON.stringify(orderPayload)
+          });
+        } catch (_) {}
+      }
+
+      async function sendWhatsAppBill() {
         if (!cart.length) return;
         const phone = (shop.wa_phone || '').replace(/\D/g, '');
         if (!phone) {
-          alert('Shop WhatsApp number is not set.');
+          alert('WhatsApp number is not configured.');
           return;
         }
 
@@ -539,15 +551,40 @@
         const note = (document.getElementById('inpNote').value || '').trim();
         const { sub, vat, gross } = calcVatBreakdown(getGrandTotal());
 
+        const orderRecord = {
+          id: Date.now(),
+          customer_name: custName,
+          customer_phone: custPhone,
+          order_type: ordType,
+          arrival_time: arrival,
+          notes: note,
+          items: cart.map(c => ({
+            category: c.category,
+            category_ar: c.category_ar,
+            name_en: c.name_en,
+            name_ar: c.name_ar,
+            size_en: c.size_en,
+            size_ar: c.size_ar,
+            price: c.price,
+            qty: c.qty
+          })),
+          subtotal: Number(sub.toFixed(2)),
+          vat_amount: Number(vat.toFixed(2)),
+          grand_total: Number(gross.toFixed(2)),
+          status: 'PENDING'
+        };
+
+        await saveOrderToSupabase(orderRecord);
+
         const lines = [
           '*' + (shop.shop_name || 'PRE-ORDER BILL') + (shop.shop_name_ar ? ' / ' + shop.shop_name_ar : '') + '*'
         ];
-        if (shop.shop_phone) lines.push('Shop Tel: ' + shop.shop_phone);
-        if (shop.vat_number) lines.push('VAT No: ' + shop.vat_number);
+        if (shop.shop_phone) lines.push('Tel / هاتف: ' + shop.shop_phone);
+        if (shop.vat_number) lines.push('VAT / الرقم الضريبي: ' + shop.vat_number);
         lines.push('================================');
         lines.push('Customer / الاسم: ' + custName);
         lines.push('Mobile / الجوال: ' + custPhone);
-        lines.push('Order Type / النوع: ' + ordType);
+        lines.push('Type / النوع: ' + ordType);
         lines.push('Arrival / الوصول: ' + arrival);
         lines.push('--------------------------------');
 
@@ -559,13 +596,12 @@
         });
 
         lines.push('--------------------------------');
-        lines.push('Subtotal (Excl. VAT): ' + sub.toFixed(2) + ' SAR');
-        lines.push('VAT 15% (الضريبة):   ' + vat.toFixed(2) + ' SAR');
-        lines.push('*GRAND TOTAL:         ' + gross.toFixed(2) + ' SAR*');
-        if (note) lines.push('Notes / ملاحظات: ' + note);
+        lines.push('Subtotal:    ' + sub.toFixed(2) + ' SAR');
+        lines.push('VAT 15%:     ' + vat.toFixed(2) + ' SAR');
+        lines.push('*TOTAL:      ' + gross.toFixed(2) + ' SAR*');
+        if (note) lines.push('Notes: ' + note);
 
-        const waUrl = 'https://wa.me/' + phone + '?text=' + encodeURIComponent(lines.join('\n'));
-        window.open(waUrl, '_blank');
+        window.open('https://wa.me/' + phone + '?text=' + encodeURIComponent(lines.join('\n')), '_blank');
 
         cart = [];
         document.getElementById('inpCustName').value = '';
