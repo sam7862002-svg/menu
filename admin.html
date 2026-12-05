@@ -20,7 +20,7 @@
       background: #064e3b; color: #6ee7b7; border: 1px solid #34d399;
     }
 
-    .grid-2 { display: grid; grid-template-columns: 1.05fr 1.25fr; gap: 12px; }
+    .grid-2 { display: grid; grid-template-columns: 1.02fr 1.28fr; gap: 12px; }
     @media (max-width: 920px) { .grid-2 { grid-template-columns: 1fr; } }
 
     .card { background: #1e293b; border: 1.5px solid #334155; border-radius: 12px; padding: 12px; }
@@ -38,8 +38,8 @@
     .row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 
     .btn {
-      padding: 8px 11px; border-radius: 8px; border: 1.5px solid #475569;
-      background: #0f172a; color: #f8fafc; font-size: 12px; font-weight: 800; cursor: pointer;
+      padding: 7px 10px; border-radius: 8px; border: 1.5px solid #475569;
+      background: #0f172a; color: #f8fafc; font-size: 11.5px; font-weight: 800; cursor: pointer;
     }
     .btn:hover { background: #334155; }
     .btn-green { background: #16a34a; border-color: #86efac; color: #fff; }
@@ -52,7 +52,7 @@
       background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 10px;
     }
     .pos-pick-list {
-      max-height: 210px; overflow-y: auto; border: 1px solid #334155;
+      max-height: 190px; overflow-y: auto; border: 1px solid #334155;
       border-radius: 8px; margin-top: 8px; background: #1e293b;
     }
     .pos-pick-row {
@@ -85,26 +85,47 @@
       border-radius: 7px; border: 1px solid #475569; background: #1e293b; font-size: 11px; font-weight: 800; cursor: pointer;
     }
 
-    .item-manage-card {
+    /* Compact Small Item Cards */
+    .compact-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 8px;
+    }
+    .mini-item-card {
       background: #0f172a; border: 1.5px solid #334155; border-radius: 10px;
-      padding: 10px; margin-bottom: 9px; display: flex; flex-direction: column; gap: 8px;
+      padding: 9px 10px; cursor: pointer; display: flex; flex-direction: column; gap: 4px;
+      transition: border-color 0.12s ease, transform 0.12s ease;
     }
-    .item-top-line {
-      display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; flex-wrap: wrap;
-    }
-    .badge-on { background: #064e3b; color: #6ee7b7; padding: 3px 8px; border-radius: 6px; font-weight: 900; font-size: 11px; }
-    .badge-off { background: #7f1d1d; color: #fca5a5; padding: 3px 8px; border-radius: 6px; font-weight: 900; font-size: 11px; }
+    .mini-item-card:hover { border-color: #38bdf8; transform: translateY(-1px); }
+    .mini-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .mini-cat { font-size: 10px; font-weight: 900; color: #fde047; }
+    .mini-title { font-size: 13px; font-weight: 900; color: #fff; }
+    .mini-ar { font-size: 11.5px; color: #94a3b8; font-weight: 700; }
+    .mini-pr { font-size: 12.5px; color: #4ade80; font-weight: 900; margin-top: 2px; }
+    .mini-meta { font-size: 10px; color: #38bdf8; font-weight: 700; }
 
-    .inline-controls {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 7px;
-      background: #1e293b; padding: 8px; border-radius: 8px; border: 1px solid #334155;
+    .badge-on { background: #064e3b; color: #6ee7b7; padding: 2px 6px; border-radius: 5px; font-weight: 900; font-size: 9.5px; }
+    .badge-off { background: #7f1d1d; color: #fca5a5; padding: 2px 6px; border-radius: 5px; font-weight: 900; font-size: 9.5px; }
+
+    /* Quick Action Popup Modal */
+    .modal {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.78);
+      z-index: 80; justify-content: center; align-items: center; padding: 12px;
     }
-    .mini-lbl { font-size: 10px; color: #94a3b8; font-weight: 800; display: block; margin-bottom: 2px; }
-    .mini-inp, .mini-sel {
-      width: 100%; padding: 6px 7px; border-radius: 6px; border: 1px solid #475569;
-      background: #0f172a; color: #fff; font-size: 11.5px; font-weight: 800;
+    .modal.open { display: flex; }
+    .modal-box {
+      background: #1e293b; border: 1.5px solid #475569; border-radius: 12px;
+      padding: 15px; width: 100%; max-width: 430px; max-height: 90vh; overflow-y: auto;
     }
-    .card-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .modal-head {
+      display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 1px solid #334155; padding-bottom: 8px; margin-bottom: 10px;
+    }
+    .close-x {
+      background: #334155; color: #fff; border: none; width: 28px; height: 28px;
+      border-radius: 999px; font-weight: 900; cursor: pointer;
+    }
+    .popup-btn-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; margin-top: 12px;
+    }
   </style>
 </head>
 <body>
@@ -112,7 +133,7 @@
     <header>
       <div>
         <h1>⚙️ Pre-Order Menu Admin (menu.html)</h1>
-        <p>Live Supabase sync • POS IP import • Bi-directional EN ↔ AR • Inline mobile controls</p>
+        <p>Tap any item card to set Active/Inactive, Time, Offer, Edit or Delete</p>
       </div>
       <div style="display:flex; gap:8px; align-items:center;">
         <span class="status-pill" id="syncBadge">Connecting...</span>
@@ -121,6 +142,7 @@
     </header>
 
     <div class="grid-2">
+      <!-- LEFT COLUMN -->
       <div style="display:flex; flex-direction:column; gap:12px;">
         <div class="card">
           <div class="card-title">🔌 Import Selected Products from POS IP</div>
@@ -132,7 +154,7 @@
             </div>
 
             <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-top:8px; flex-wrap:wrap;">
-              <input type="text" id="inpPosSearch" class="inp" style="flex:1; min-width:140px; padding:6px 8px; font-size:12px;" placeholder="Filter POS items..." />
+              <input type="text" id="inpPosSearch" class="inp" style="flex:1; min-width:130px; padding:6px 8px; font-size:12px;" placeholder="Filter POS items..." />
               <button type="button" class="btn btn-green" style="padding:6px 10px; font-size:11.5px;" id="btnAddSelectedPos">➕ Add Selected</button>
             </div>
 
@@ -143,7 +165,7 @@
         </div>
 
         <div class="card">
-          <div class="card-title">🏪 Shop, VAT & WhatsApp Bill Settings</div>
+          <div class="card-title">🏪 Shop, VAT &amp; WhatsApp Bill Settings</div>
           <div class="row-2">
             <div>
               <label class="lbl">Shop Name (EN)</label>
@@ -168,7 +190,7 @@
               <input type="text" id="cfgVatNo" class="inp" placeholder="3XXXXXXXXXXXXX003" />
             </div>
           </div>
-          <button type="button" class="btn btn-blue" style="margin-top:10px; width:100%;" id="btnSaveSettings">💾 Save Shop & Bill Info</button>
+          <button type="button" class="btn btn-blue" style="margin-top:10px; width:100%;" id="btnSaveSettings">💾 Save Shop &amp; Bill Info</button>
         </div>
 
         <div class="card">
@@ -234,7 +256,7 @@
           <div class="sched-box">
             <label class="all-day-row">
               <input type="checkbox" id="chkAllDay" checked />
-              <b style="font-size:12px; color:#fde047;">All Time (Every Day & All Hours)</b>
+              <b style="font-size:12px; color:#fde047;">All Time (Every Day &amp; All Hours)</b>
             </label>
 
             <div id="customScheduleWrap" style="display:none; margin-top:8px;">
@@ -268,12 +290,55 @@
         </div>
       </div>
 
+      <!-- RIGHT COLUMN: COMPACT SMALL CARDS -->
       <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
-          <div class="card-title" style="margin-bottom:0; border:none; padding:0;">📋 Active Pre-Order Items (<span id="itemCount">0</span>)</div>
-          <input type="text" id="inpFilterSaved" class="inp" style="width:190px; padding:6px 8px; font-size:12px;" placeholder="Search menu..." />
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+          <div class="card-title" style="margin-bottom:0; border:none; padding:0;">📋 Pre-Order Items (<span id="itemCount">0</span>)</div>
+          <input type="text" id="inpFilterSaved" class="inp" style="width:185px; padding:6px 8px; font-size:12px;" placeholder="Search item..." />
         </div>
-        <div id="savedItemsList"></div>
+        <div class="compact-grid" id="savedItemsList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- POPUP FOR TAPPED ITEM CARD -->
+  <div class="modal" id="itemActionModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div>
+          <div style="font-size:10.5px; color:#fde047; font-weight:900;" id="popItemCat">CATEGORY</div>
+          <h3 style="color:#fff; font-size:15px;" id="popItemTitle">Item Name</h3>
+        </div>
+        <button type="button" class="close-x" id="btnCloseItemModal">✕</button>
+      </div>
+
+      <div id="popItemDetails" style="font-size:12px; color:#cbd5e1; margin-bottom:8px;"></div>
+
+      <label class="lbl">Time Mode</label>
+      <select id="popTimeMode" class="sel">
+        <option value="all_day">All Time</option>
+        <option value="custom">Time Window</option>
+      </select>
+
+      <div class="row-2">
+        <div>
+          <label class="lbl">From Time</label>
+          <input type="time" id="popFrom" class="inp" />
+        </div>
+        <div>
+          <label class="lbl">To Time</label>
+          <input type="time" id="popTo" class="inp" />
+        </div>
+      </div>
+
+      <label class="lbl">Offer Discount (%)</label>
+      <input type="number" min="0" max="95" id="popOffer" class="inp" />
+
+      <div class="popup-btn-grid">
+        <button type="button" class="btn btn-amber" id="btnPopToggleActive">Set Active / Inactive</button>
+        <button type="button" class="btn btn-blue" id="btnPopApply">Apply Time / Offer</button>
+        <button type="button" class="btn btn-green" id="btnPopEdit">Edit</button>
+        <button type="button" class="btn btn-red" id="btnPopDelete">Delete</button>
       </div>
     </div>
   </div>
@@ -308,6 +373,7 @@
       let menuItems = [];
       let posProducts = [];
       let selectedPosIndices = new Set();
+      let activePopupItemId = null;
       let arKbdOn = true;
       const timers = {};
 
@@ -537,7 +603,7 @@
         selectedPosIndices.clear();
         renderPosPickList();
         await loadAll();
-        alert('Selected POS items added to Pre-Order Menu!');
+        alert('Selected POS items added!');
       }
 
       async function loadAll() {
@@ -557,7 +623,7 @@
           const iJson = await iRes.json();
           menuItems = Array.isArray(iJson) ? iJson : [];
           setBadge('Synced (' + menuItems.length + ')', true);
-          renderSavedList();
+          renderCompactCards();
           refreshCatDatalists();
         } catch (e) {
           setBadge('Error', false);
@@ -784,7 +850,7 @@
           if (!res.ok) throw new Error('HTTP ' + res.status);
           await loadAll();
         } catch (e) {
-          alert('Inline update failed: ' + e.message);
+          alert('Update failed: ' + e.message);
         }
       }
 
@@ -801,8 +867,33 @@
         }
       }
 
+      function openItemModal(it) {
+        activePopupItemId = it.id;
+        const isAct = it.active !== false;
+        const off = parseFloat(it.offer_percent) || 0;
+        const hasCustom = (it.is_all_day === false) || Boolean(it.time_from || it.time_to) || (Array.isArray(it.days) && it.days.length > 0);
+
+        document.getElementById('popItemCat').innerText = (it.category || '') + (it.category_ar ? ' / ' + it.category_ar : '');
+        document.getElementById('popItemTitle').innerText = (it.name_en || '') + (it.name_ar ? ' • ' + it.name_ar : '');
+
+        const vList = Array.isArray(it.variants) && it.variants.length
+          ? '<br>Sizes: ' + it.variants.map(v => esc(v.name_en) + ' (' + (parseFloat(v.price) || 0).toFixed(2) + ')').join(', ')
+          : '';
+        document.getElementById('popItemDetails').innerHTML =
+          'Status: <b style="color:' + (isAct ? '#6ee7b7' : '#fca5a5') + ';">' + (isAct ? 'ACTIVE' : 'INACTIVE') + '</b>' +
+          ' | Price: <b style="color:#4ade80;">' + (parseFloat(it.price) || 0).toFixed(2) + ' SAR</b>' + vList;
+
+        document.getElementById('popTimeMode').value = !hasCustom ? 'all_day' : 'custom';
+        document.getElementById('popFrom').value = it.time_from || '';
+        document.getElementById('popTo').value = it.time_to || '';
+        document.getElementById('popOffer').value = String(off);
+        document.getElementById('btnPopToggleActive').innerText = isAct ? 'Set Inactive' : 'Set Active';
+
+        document.getElementById('itemActionModal').classList.add('open');
+      }
+
       function esc(s) {
-        return String(s || '').replace(/&/g, '&').replace(/</g, '<').replace(/>/g, '>');
+        return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
       }
 
       function refreshCatDatalists() {
@@ -812,7 +903,7 @@
         document.getElementById('catArList').innerHTML = ars.map(c => '<option value="' + esc(c) + '"></option>').join('');
       }
 
-      function renderSavedList() {
+      function renderCompactCards() {
         const q = (document.getElementById('inpFilterSaved').value || '').trim().toLowerCase();
         const filtered = menuItems.filter(it => {
           if (!q) return true;
@@ -837,114 +928,23 @@
           const basePr = parseFloat(it.price) || 0;
           const netPr = off > 0 ? (basePr * (1 - off / 100)) : basePr;
           const hasCustom = (it.is_all_day === false) || Boolean(it.time_from || it.time_to) || (Array.isArray(it.days) && it.days.length > 0);
-          const schedMode = !hasCustom ? 'all_day' : 'custom';
+          const schedShort = !hasCustom
+            ? 'All Time'
+            : ((it.time_from || '00:00') + '-' + (it.time_to || '23:59'));
 
           const card = document.createElement('div');
-          card.className = 'item-manage-card';
-
-          const top = document.createElement('div');
-          top.className = 'item-top-line';
-
-          const vSummary = Array.isArray(it.variants) && it.variants.length
-            ? '<div style="font-size:11px; color:#38bdf8; margin-top:2px;">Sizes: ' +
-                it.variants.map(v => esc(v.name_en) + (v.name_ar ? '/' + esc(v.name_ar) : '') + ' (' + (parseFloat(v.price) || 0).toFixed(2) + ')').join(' • ') +
-              '</div>'
-            : '';
-
-          const schedBadge = !hasCustom
-            ? 'All Time'
-            : (((it.time_from || '00:00') + ' - ' + (it.time_to || '23:59')) +
-               ((Array.isArray(it.days) && it.days.length) ? ' (' + it.days.map(d => DAY_NAMES[d]).join(',') + ')' : ''));
-
-          top.innerHTML =
-            '<div>' +
-              '<span style="font-size:11px; color:#fde047; font-weight:900;">' + esc(it.category) + (it.category_ar ? ' / ' + esc(it.category_ar) : '') + '</span>' +
-              '<div style="font-size:13.5px; font-weight:900; color:#fff;">' + esc(it.name_en) + (it.name_ar ? ' • ' + esc(it.name_ar) : '') + '</div>' +
-              '<div style="font-size:12px; color:#4ade80; font-weight:800;">' + netPr.toFixed(2) + ' SAR' +
-                (off > 0 ? ' <span style="color:#fde047;">(' + off + '% OFF)</span>' : '') +
-                ' <span style="color:#94a3b8; font-size:11px;">| ' + esc(schedBadge) + '</span>' +
-              '</div>' +
-              vSummary +
+          card.className = 'mini-item-card';
+          card.innerHTML =
+            '<div class="mini-top">' +
+              '<span class="mini-cat">' + esc(it.category) + (it.category_ar ? ' / ' + esc(it.category_ar) : '') + '</span>' +
+              '<span class="' + (isAct ? 'badge-on' : 'badge-off') + '">' + (isAct ? 'ON' : 'OFF') + '</span>' +
             '</div>' +
-            '<span class="' + (isAct ? 'badge-on' : 'badge-off') + '">' + (isAct ? 'ACTIVE' : 'INACTIVE') + '</span>';
+            '<div class="mini-title">' + esc(it.name_en) + '</div>' +
+            (it.name_ar ? '<div class="mini-ar">' + esc(it.name_ar) + '</div>' : '') +
+            '<div class="mini-pr">' + netPr.toFixed(2) + ' SAR' + (off > 0 ? ' <span style="color:#fde047;font-size:10.5px;">(' + off + '% OFF)</span>' : '') + '</div>' +
+            '<div class="mini-meta">' + esc(schedShort) + '</div>';
 
-          const inlineGrid = document.createElement('div');
-          inlineGrid.className = 'inline-controls';
-
-          const dMode = document.createElement('div');
-          dMode.innerHTML = '<span class="mini-lbl">Time Mode</span>';
-          const selMode = document.createElement('select');
-          selMode.className = 'mini-sel';
-          selMode.innerHTML = '<option value="all_day"' + (schedMode === 'all_day' ? ' selected' : '') + '>All Time</option><option value="custom"' + (schedMode === 'custom' ? ' selected' : '') + '>Time Window</option>';
-          dMode.appendChild(selMode);
-
-          const dFrom = document.createElement('div');
-          dFrom.innerHTML = '<span class="mini-lbl">From</span>';
-          const inpF = document.createElement('input');
-          inpF.type = 'time'; inpF.className = 'mini-inp'; inpF.value = it.time_from || '';
-          dFrom.appendChild(inpF);
-
-          const dTo = document.createElement('div');
-          dTo.innerHTML = '<span class="mini-lbl">To</span>';
-          const inpT = document.createElement('input');
-          inpT.type = 'time'; inpT.className = 'mini-inp'; inpT.value = it.time_to || '';
-          dTo.appendChild(inpT);
-
-          const dOff = document.createElement('div');
-          dOff.innerHTML = '<span class="mini-lbl">Offer %</span>';
-          const inpO = document.createElement('input');
-          inpO.type = 'number'; inpO.min = '0'; inpO.max = '95'; inpO.className = 'mini-inp'; inpO.value = String(off);
-          dOff.appendChild(inpO);
-
-          inlineGrid.appendChild(dMode);
-          inlineGrid.appendChild(dFrom);
-          inlineGrid.appendChild(dTo);
-          inlineGrid.appendChild(dOff);
-
-          const actRow = document.createElement('div');
-          actRow.className = 'card-actions';
-
-          const btnTog = document.createElement('button');
-          btnTog.type = 'button';
-          btnTog.className = 'btn ' + (isAct ? 'btn-amber' : 'btn-green');
-          btnTog.innerText = isAct ? '⏸ Set Inactive' : '▶ Set Active';
-          btnTog.addEventListener('click', () => patchItemInline(it.id, { active: !isAct }));
-
-          const btnApplyInline = document.createElement('button');
-          btnApplyInline.type = 'button';
-          btnApplyInline.className = 'btn btn-blue';
-          btnApplyInline.innerText = '⚡ Apply Time/Offer';
-          btnApplyInline.addEventListener('click', () => {
-            const isAll = selMode.value === 'all_day';
-            const newOff = Math.max(0, Math.min(95, parseFloat(inpO.value) || 0));
-            patchItemInline(it.id, {
-              is_all_day: isAll,
-              time_from: isAll ? '' : (inpF.value || ''),
-              time_to: isAll ? '' : (inpT.value || ''),
-              offer_percent: newOff
-            });
-          });
-
-          const btnEdit = document.createElement('button');
-          btnEdit.type = 'button';
-          btnEdit.className = 'btn';
-          btnEdit.innerText = '✏️ Edit';
-          btnEdit.addEventListener('click', () => editRow(it.id));
-
-          const btnDel = document.createElement('button');
-          btnDel.type = 'button';
-          btnDel.className = 'btn btn-red';
-          btnDel.innerText = '🗑️';
-          btnDel.addEventListener('click', () => deleteRow(it.id));
-
-          actRow.appendChild(btnTog);
-          actRow.appendChild(btnApplyInline);
-          actRow.appendChild(btnEdit);
-          actRow.appendChild(btnDel);
-
-          card.appendChild(top);
-          card.appendChild(inlineGrid);
-          card.appendChild(actRow);
+          card.addEventListener('click', () => openItemModal(it));
           cont.appendChild(card);
         });
       }
@@ -970,7 +970,7 @@
       document.getElementById('inpPosSearch').addEventListener('input', renderPosPickList);
       document.getElementById('btnAddSelectedPos').addEventListener('click', addSelectedPosToSupabase);
       document.getElementById('btnSaveSettings').addEventListener('click', saveSettings);
-      document.getElementById('inpFilterSaved').addEventListener('input', renderSavedList);
+      document.getElementById('inpFilterSaved').addEventListener('input', renderCompactCards);
 
       document.getElementById('btnArKbd').addEventListener('click', function() {
         arKbdOn = !arKbdOn;
@@ -983,6 +983,47 @@
       document.getElementById('chkAllDay').addEventListener('change', syncScheduleVisibility);
       document.getElementById('btnSaveItem').addEventListener('click', saveItem);
       document.getElementById('btnResetForm').addEventListener('click', resetForm);
+
+      document.getElementById('btnCloseItemModal').addEventListener('click', () => {
+        document.getElementById('itemActionModal').classList.remove('open');
+      });
+
+      document.getElementById('btnPopToggleActive').addEventListener('click', async () => {
+        if (!activePopupItemId) return;
+        const it = menuItems.find(x => Number(x.id) === Number(activePopupItemId));
+        if (!it) return;
+        await patchItemInline(it.id, { active: !(it.active !== false) });
+        document.getElementById('itemActionModal').classList.remove('open');
+      });
+
+      document.getElementById('btnPopApply').addEventListener('click', async () => {
+        if (!activePopupItemId) return;
+        const isAll = document.getElementById('popTimeMode').value === 'all_day';
+        const f = isAll ? '' : (document.getElementById('popFrom').value || '');
+        const t = isAll ? '' : (document.getElementById('popTo').value || '');
+        const off = Math.max(0, Math.min(95, parseFloat(document.getElementById('popOffer').value) || 0));
+        await patchItemInline(activePopupItemId, {
+          is_all_day: isAll,
+          time_from: f,
+          time_to: t,
+          offer_percent: off
+        });
+        document.getElementById('itemActionModal').classList.remove('open');
+      });
+
+      document.getElementById('btnPopEdit').addEventListener('click', () => {
+        if (!activePopupItemId) return;
+        const id = activePopupItemId;
+        document.getElementById('itemActionModal').classList.remove('open');
+        editRow(id);
+      });
+
+      document.getElementById('btnPopDelete').addEventListener('click', async () => {
+        if (!activePopupItemId) return;
+        const id = activePopupItemId;
+        document.getElementById('itemActionModal').classList.remove('open');
+        await deleteRow(id);
+      });
 
       window.addEventListener('DOMContentLoaded', () => {
         try {
