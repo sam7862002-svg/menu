@@ -6,30 +6,30 @@
   <title>Menu Admin (menu.html)</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Roboto, sans-serif; }
-    body { background: #0f172a; color: #f8fafc; min-height: 100vh; padding: 14px; }
-    .wrap { max-width: 1180px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+    body { background: #0f172a; color: #f8fafc; min-height: 100vh; padding: 12px; }
+    .wrap { max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
 
     header {
       background: #1e293b; border: 1.5px solid #475569; border-radius: 12px;
-      padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+      padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
     }
-    header h1 { font-size: 17px; font-weight: 900; color: #38bdf8; }
-    header p { font-size: 12px; color: #94a3b8; margin-top: 2px; }
+    header h1 { font-size: 16.5px; font-weight: 900; color: #38bdf8; }
+    header p { font-size: 11.5px; color: #94a3b8; margin-top: 2px; }
     .status-pill {
       font-size: 11.5px; font-weight: 800; padding: 4px 10px; border-radius: 999px;
       background: #064e3b; color: #6ee7b7; border: 1px solid #34d399;
     }
 
-    .grid-2 { display: grid; grid-template-columns: 1.05fr 1.25fr; gap: 14px; }
+    .grid-2 { display: grid; grid-template-columns: 1.05fr 1.25fr; gap: 12px; }
     @media (max-width: 920px) { .grid-2 { grid-template-columns: 1fr; } }
 
-    .card { background: #1e293b; border: 1.5px solid #334155; border-radius: 12px; padding: 14px; }
+    .card { background: #1e293b; border: 1.5px solid #334155; border-radius: 12px; padding: 12px; }
     .card-title {
-      font-size: 14px; font-weight: 900; color: #fde047;
-      margin-bottom: 10px; padding-bottom: 6px; border-bottom: 1px solid #334155;
+      font-size: 13.5px; font-weight: 900; color: #fde047;
+      margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px solid #334155;
     }
 
-    .lbl { display: block; font-size: 11.5px; font-weight: 800; color: #94a3b8; margin: 8px 0 4px; }
+    .lbl { display: block; font-size: 11px; font-weight: 800; color: #94a3b8; margin: 7px 0 3px; }
     .inp, .sel {
       width: 100%; padding: 8px 10px; border-radius: 8px; border: 1.5px solid #475569;
       background: #0f172a; color: #fff; font-size: 13px; font-weight: 800;
@@ -38,7 +38,7 @@
     .row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 
     .btn {
-      padding: 8px 12px; border-radius: 8px; border: 1.5px solid #475569;
+      padding: 8px 11px; border-radius: 8px; border: 1.5px solid #475569;
       background: #0f172a; color: #f8fafc; font-size: 12px; font-weight: 800; cursor: pointer;
     }
     .btn:hover { background: #334155; }
@@ -48,13 +48,21 @@
     .btn-red { background: #dc2626; border-color: #fca5a5; color: #fff; }
     .btn-ar-on { background: #16a34a; border-color: #86efac; color: #fff; }
 
-    .photo-box {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      background: #0f172a; border: 1px dashed #475569; border-radius: 8px; padding: 8px; margin-top: 4px;
+    .pos-box {
+      background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 10px;
     }
+    .pos-pick-list {
+      max-height: 210px; overflow-y: auto; border: 1px solid #334155;
+      border-radius: 8px; margin-top: 8px; background: #1e293b;
+    }
+    .pos-pick-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 7px 9px; border-bottom: 1px solid #334155; font-size: 12px;
+    }
+    .pos-pick-row:last-child { border-bottom: none; }
 
     .sizes-box {
-      background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 10px; margin-top: 10px;
+      background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 10px; margin-top: 8px;
     }
     .size-row {
       display: grid; grid-template-columns: 1.2fr 1.2fr 0.9fr 34px; gap: 6px; margin-bottom: 6px; align-items: center;
@@ -65,7 +73,7 @@
     }
 
     .sched-box {
-      background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 10px; margin-top: 10px;
+      background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 10px; margin-top: 8px;
     }
     .all-day-row {
       display: flex; align-items: center; gap: 8px; padding: 6px 8px;
@@ -74,25 +82,37 @@
     .days-row { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 6px; }
     .day-chip {
       display: inline-flex; align-items: center; gap: 4px; padding: 5px 8px;
-      border-radius: 7px; border: 1px solid #475569; background: #1e293b; font-size: 11.5px; font-weight: 800; cursor: pointer;
+      border-radius: 7px; border: 1px solid #475569; background: #1e293b; font-size: 11px; font-weight: 800; cursor: pointer;
     }
 
-    .tbl-wrap { overflow-x: auto; max-height: 680px; }
-    table { width: 100%; border-collapse: collapse; font-size: 12px; }
-    th { background: #0f172a; color: #94a3b8; padding: 8px; text-align: left; position: sticky; top: 0; }
-    td { padding: 8px; border-bottom: 1px solid #334155; vertical-align: middle; }
-    .badge-on { background: #064e3b; color: #6ee7b7; padding: 2px 7px; border-radius: 5px; font-weight: 900; font-size: 10.5px; }
-    .badge-off { background: #7f1d1d; color: #fca5a5; padding: 2px 7px; border-radius: 5px; font-weight: 900; font-size: 10.5px; }
-    .offer-tag { background: #451a03; color: #fde047; padding: 2px 6px; border-radius: 5px; font-size: 10.5px; font-weight: 800; }
-    .act-btn { padding: 4px 8px; border-radius: 6px; border: none; font-size: 11px; font-weight: 800; cursor: pointer; margin-right: 4px; }
+    .item-manage-card {
+      background: #0f172a; border: 1.5px solid #334155; border-radius: 10px;
+      padding: 10px; margin-bottom: 9px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .item-top-line {
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; flex-wrap: wrap;
+    }
+    .badge-on { background: #064e3b; color: #6ee7b7; padding: 3px 8px; border-radius: 6px; font-weight: 900; font-size: 11px; }
+    .badge-off { background: #7f1d1d; color: #fca5a5; padding: 3px 8px; border-radius: 6px; font-weight: 900; font-size: 11px; }
+
+    .inline-controls {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 7px;
+      background: #1e293b; padding: 8px; border-radius: 8px; border: 1px solid #334155;
+    }
+    .mini-lbl { font-size: 10px; color: #94a3b8; font-weight: 800; display: block; margin-bottom: 2px; }
+    .mini-inp, .mini-sel {
+      width: 100%; padding: 6px 7px; border-radius: 6px; border: 1px solid #475569;
+      background: #0f172a; color: #fff; font-size: 11.5px; font-weight: 800;
+    }
+    .card-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
   </style>
 </head>
 <body>
   <div class="wrap">
     <header>
       <div>
-        <h1>⚙️ Pre-Order Menu Manager (menu.html)</h1>
-        <p>Live Supabase sync • Prices entered include 15% VAT (e.g. 11.50 SAR for 10 SAR base)</p>
+        <h1>⚙️ Pre-Order Menu Admin (menu.html)</h1>
+        <p>Live Supabase sync • POS IP import • Bi-directional EN ↔ AR • Inline mobile controls</p>
       </div>
       <div style="display:flex; gap:8px; align-items:center;">
         <span class="status-pill" id="syncBadge">Connecting...</span>
@@ -101,72 +121,90 @@
     </header>
 
     <div class="grid-2">
-      <!-- LEFT: SHOP INFO & ITEM FORM -->
-      <div style="display:flex; flex-direction:column; gap:14px;">
+      <div style="display:flex; flex-direction:column; gap:12px;">
         <div class="card">
-          <div class="card-title">🏪 Shop, VAT &amp; WhatsApp Settings</div>
+          <div class="card-title">🔌 Import Selected Products from POS IP</div>
+          <div class="pos-box">
+            <label class="lbl" style="margin-top:0;">POS Server IP / URL (e.g. 192.168.1.50 or http://192.168.1.50:6060)</label>
+            <div style="display:flex; gap:6px;">
+              <input type="text" id="inpPosIp" class="inp" placeholder="http://192.168.1.50:6060" />
+              <button type="button" class="btn btn-blue" id="btnFetchPos">📥 Fetch</button>
+            </div>
 
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-top:8px; flex-wrap:wrap;">
+              <input type="text" id="inpPosSearch" class="inp" style="flex:1; min-width:140px; padding:6px 8px; font-size:12px;" placeholder="Filter POS items..." />
+              <button type="button" class="btn btn-green" style="padding:6px 10px; font-size:11.5px;" id="btnAddSelectedPos">➕ Add Selected</button>
+            </div>
+
+            <div class="pos-pick-list" id="posPickList">
+              <div style="padding:10px; color:#94a3b8; font-size:11.5px;">Enter POS IP and click Fetch to pick items.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">🏪 Shop, VAT & WhatsApp Bill Settings</div>
           <div class="row-2">
             <div>
-              <label class="lbl">Shop Name (English)</label>
+              <label class="lbl">Shop Name (EN)</label>
               <input type="text" id="cfgShopName" class="inp" placeholder="e.g. ALNASSR RESTAURANT" />
             </div>
             <div>
-              <label class="lbl">Shop Name (Arabic — Auto)</label>
-              <div style="display:flex; gap:4px;">
-                <input type="text" id="cfgShopNameAr" class="inp" lang="ar" dir="rtl" style="direction:rtl;" placeholder="اسم المطعم" />
-                <button type="button" class="btn btn-blue" id="btnTrShop" title="Translate Shop Name">🌐</button>
+              <label class="lbl">Shop Name (AR — Auto EN ↔ AR)</label>
+              <input type="text" id="cfgShopNameAr" class="inp" lang="ar" dir="rtl" style="direction:rtl;" placeholder="اسم المطعم" />
+            </div>
+          </div>
+          <div class="row-3">
+            <div>
+              <label class="lbl">WhatsApp No.</label>
+              <input type="text" id="cfgWaPhone" class="inp" placeholder="9665XXXXXXXX" />
+            </div>
+            <div>
+              <label class="lbl">Shop Mobile</label>
+              <input type="text" id="cfgShopPhone" class="inp" placeholder="05XXXXXXXX" />
+            </div>
+            <div>
+              <label class="lbl">VAT No. (15%)</label>
+              <input type="text" id="cfgVatNo" class="inp" placeholder="3XXXXXXXXXXXXX003" />
+            </div>
+          </div>
+          <button type="button" class="btn btn-blue" style="margin-top:10px; width:100%;" id="btnSaveSettings">💾 Save Shop & Bill Info</button>
+        </div>
+
+        <div class="card">
+          <div class="card-title" id="formTitle">➕ Add / Edit Pre-Order Item</div>
+          <input type="hidden" id="editId" value="" />
+
+          <div class="row-2">
+            <div>
+              <label class="lbl">Category (EN — e.g. JUICE)</label>
+              <input type="text" id="inpCatEn" class="inp" list="catEnList" placeholder="JUICE" autocomplete="off" />
+              <datalist id="catEnList"></datalist>
+            </div>
+            <div>
+              <label class="lbl">Category (AR — Auto EN ↔ AR)</label>
+              <input type="text" id="inpCatAr" class="inp" list="catArList" lang="ar" dir="rtl" style="direction:rtl;" placeholder="عصائر" autocomplete="off" />
+              <datalist id="catArList"></datalist>
+            </div>
+          </div>
+
+          <div class="row-2">
+            <div>
+              <label class="lbl">Item Name (EN — e.g. MANGO)</label>
+              <input type="text" id="inpNameEn" class="inp" placeholder="e.g. MANGO" autocomplete="off" />
+            </div>
+            <div>
+              <label class="lbl">Item Name (AR — Auto EN ↔ AR)</label>
+              <div style="display:flex; gap:5px;">
+                <input type="text" id="inpNameAr" class="inp" lang="ar" dir="rtl" style="direction:rtl; font-size:14.5px;" placeholder="مانجو" />
+                <button type="button" class="btn btn-ar-on" id="btnArKbd">⌨️ AR</button>
               </div>
             </div>
           </div>
 
-          <div class="row-3">
-            <div>
-              <label class="lbl">WhatsApp Order No.</label>
-              <input type="text" id="cfgWaPhone" class="inp" placeholder="9665XXXXXXXX" />
-            </div>
-            <div>
-              <label class="lbl">Shop Mobile No.</label>
-              <input type="text" id="cfgShopPhone" class="inp" placeholder="05XXXXXXXX / 012XXXXXXX" />
-            </div>
-            <div>
-              <label class="lbl">VAT Number (15%)</label>
-              <input type="text" id="cfgVatNo" class="inp" placeholder="3XXXXXXXXXXXXX003" />
-            </div>
-          </div>
-
-          <button type="button" class="btn btn-blue" style="margin-top:10px; width:100%;" id="btnSaveSettings">💾 Save Shop &amp; Bill Info</button>
-        </div>
-
-        <div class="card">
-          <div class="card-title" id="formTitle">➕ Add / Edit Menu Item</div>
-          <input type="hidden" id="editId" value="" />
-
-          <label class="lbl">Category (e.g. JUICE, BROAST, GRILL)</label>
-          <input type="text" id="inpCat" class="inp" list="catList" placeholder="JUICE" />
-          <datalist id="catList"></datalist>
-
-          <label class="lbl">Item Photo (Optional)</label>
-          <input type="file" id="inpPhotoFile" accept="image/*" class="inp" />
-          <input type="hidden" id="inpImageUrl" value="" />
-          <div class="photo-box">
-            <div id="photoPreview">No Photo</div>
-            <button type="button" class="btn btn-red" id="btnRemovePhoto">✕ Remove</button>
-          </div>
-
-          <label class="lbl">Item Name (English — e.g. MANGO)</label>
-          <input type="text" id="inpNameEn" class="inp" placeholder="e.g. MANGO" autocomplete="off" />
-
-          <label class="lbl">Item Name (Arabic — Auto Gulf/Saudi + Translate)</label>
-          <div style="display:flex; gap:6px;">
-            <input type="text" id="inpNameAr" class="inp" lang="ar" dir="rtl" style="direction:rtl; font-size:15px;" placeholder="الاسم بالعربي" />
-            <button type="button" class="btn btn-ar-on" id="btnArKbd">⌨️ AR ON</button>
-            <button type="button" class="btn btn-blue" id="btnForceTr">🌐</button>
-          </div>
-
           <div class="sizes-box">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
-              <b style="font-size:12.5px; color:#38bdf8;">📐 Sizes (Any Count — Auto Arabic)</b>
+              <b style="font-size:12px; color:#38bdf8;">📐 Sizes (Any Count — Auto EN ↔ AR)</b>
               <div style="display:flex; gap:5px; flex-wrap:wrap;">
                 <button type="button" class="btn btn-blue" style="padding:5px 8px; font-size:11px;" id="btnAdd4Sizes">+ Small/Med/Big/Gallon</button>
                 <button type="button" class="btn btn-green" style="padding:5px 8px; font-size:11px;" id="btnAddSize">+ Add Size</button>
@@ -196,7 +234,7 @@
           <div class="sched-box">
             <label class="all-day-row">
               <input type="checkbox" id="chkAllDay" checked />
-              <b style="font-size:12.5px; color:#fde047;">All Day (Every Day &amp; All Time)</b>
+              <b style="font-size:12px; color:#fde047;">All Time (Every Day & All Hours)</b>
             </label>
 
             <div id="customScheduleWrap" style="display:none; margin-top:8px;">
@@ -210,8 +248,7 @@
                   <input type="time" id="inpTimeTo" class="inp" />
                 </div>
               </div>
-
-              <label class="lbl">Specific Days (Uncheck all for All Days)</label>
+              <label class="lbl">Days (Uncheck all for All Days)</label>
               <div class="days-row" id="daysBox">
                 <label class="day-chip"><input type="checkbox" value="0" /> Sun</label>
                 <label class="day-chip"><input type="checkbox" value="1" /> Mon</label>
@@ -224,31 +261,19 @@
             </div>
           </div>
 
-          <div class="row-2" style="margin-top:12px;">
+          <div class="row-2" style="margin-top:10px;">
             <button type="button" class="btn btn-green" id="btnSaveItem">💾 Save Item</button>
             <button type="button" class="btn" id="btnResetForm">↺ Reset</button>
           </div>
         </div>
       </div>
 
-      <!-- RIGHT: ITEMS LIST -->
       <div class="card">
-        <div class="card-title">📋 Menu Items (<span id="itemCount">0</span>)</div>
-        <div class="tbl-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Category</th>
-                <th>Item &amp; Sizes</th>
-                <th>Price (Inc. VAT)</th>
-                <th>Availability</th>
-                <th>Status</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody id="itemsBody"></tbody>
-          </table>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+          <div class="card-title" style="margin-bottom:0; border:none; padding:0;">📋 Active Pre-Order Items (<span id="itemCount">0</span>)</div>
+          <input type="text" id="inpFilterSaved" class="inp" style="width:190px; padding:6px 8px; font-size:12px;" placeholder="Search menu..." />
         </div>
+        <div id="savedItemsList"></div>
       </div>
     </div>
   </div>
@@ -257,12 +282,15 @@
     (function() {
       const SB_URL = "https://garpkohthpeirdhcwthk.supabase.co";
       const SB_KEY = "sb_publishable_TNhOZnpYuthYHmSJSlyhaw_R6RS1jcY";
+      const POS_IP_STORAGE = "wa_preorder_pos_ip_v1";
       const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
       const arMap = {
         'q':'ض','w':'ص','e':'ث','r':'ق','t':'ف','y':'غ','u':'ع','i':'ه','o':'خ','p':'ح','[':'ج',']':'د',
         'a':'ش','s':'س','d':'ي','f':'ب','g':'ل','h':'ا','j':'ت','k':'ن','l':'م',';':'ك','\'':'ط',
         'z':'ئ','x':'ء','c':'ؤ','v':'ر','b':'لا','n':'ى','m':'ة',',':'و','.':'ز','/':'ظ','`':'ذ'
       };
+
       const saudiDict = {
         'small':'صغير','med':'وسط','medium':'وسط','big':'كبير','large':'كبير','gallon':'جالون',
         'half':'نص','full':'كامل','mango':'مانجو','orange':'برتقال','apple':'تفاح','avocado':'أفوكادو',
@@ -272,10 +300,16 @@
         'chicken':'دجاج','meat':'لحم','water':'مياه','broast':'بروستد','pizza':'بيتزا'
       };
 
-      let items = [];
+      const reverseDict = Object.entries(saudiDict).reduce((acc, [en, ar]) => {
+        if (!acc[ar]) acc[ar] = en.toUpperCase();
+        return acc;
+      }, {});
+
+      let menuItems = [];
+      let posProducts = [];
+      let selectedPosIndices = new Set();
       let arKbdOn = true;
-      let trTimer = null;
-      let shopTrTimer = null;
+      const timers = {};
 
       function sbHeaders() {
         return {
@@ -293,9 +327,217 @@
         el.style.color = ok ? '#6ee7b7' : '#fecaca';
       }
 
-      function syncScheduleVisibility() {
-        const isAllDay = document.getElementById('chkAllDay').checked;
-        document.getElementById('customScheduleWrap').style.display = isAllDay ? 'none' : 'block';
+      function containsArabic(str) {
+        return /[\u0600-\u06FF]/.test(String(str || ''));
+      }
+
+      async function translatePair(text, targetDirection) {
+        const clean = String(text || '').trim();
+        if (!clean) return '';
+
+        if (targetDirection === 'ar') {
+          const low = clean.toLowerCase();
+          if (saudiDict[low]) return saudiDict[low];
+          const words = low.split(/\s+/);
+          if (words.length > 1 && words.every(w => saudiDict[w])) {
+            return words.map(w => saudiDict[w]).join(' ');
+          }
+          try {
+            const r = await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ar&dt=t&q=' + encodeURIComponent(clean));
+            const j = await r.json();
+            if (j && Array.isArray(j[0])) return j[0].map(p => (p && p[0]) ? p[0] : '').join('').trim();
+          } catch (_) {}
+          return '';
+        } else {
+          if (reverseDict[clean]) return reverseDict[clean];
+          try {
+            const r = await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=ar&tl=en&dt=t&q=' + encodeURIComponent(clean));
+            const j = await r.json();
+            if (j && Array.isArray(j[0])) return j[0].map(p => (p && p[0]) ? p[0] : '').join('').trim().toUpperCase();
+          } catch (_) {}
+          return '';
+        }
+      }
+
+      function bindBidirectionalInputs(enEl, arEl, keyName) {
+        enEl.addEventListener('input', () => {
+          if (arEl.dataset.manual === 'true') return;
+          clearTimeout(timers[keyName + '_en']);
+          timers[keyName + '_en'] = setTimeout(async () => {
+            const tr = await translatePair(enEl.value, 'ar');
+            if (tr && arEl.dataset.manual !== 'true') arEl.value = tr;
+          }, 250);
+        });
+        enEl.addEventListener('blur', async () => {
+          const tr = await translatePair(enEl.value, 'ar');
+          if (tr && arEl.dataset.manual !== 'true') arEl.value = tr;
+        });
+
+        arEl.addEventListener('keydown', (e) => {
+          if (!arKbdOn || e.ctrlKey || e.altKey || e.metaKey) return;
+          const ch = arMap[String(e.key || '').toLowerCase()];
+          if (ch) {
+            e.preventDefault();
+            const s = arEl.selectionStart || 0;
+            const end = arEl.selectionEnd || 0;
+            arEl.value = arEl.value.slice(0, s) + ch + arEl.value.slice(end);
+            arEl.selectionStart = arEl.selectionEnd = s + ch.length;
+            arEl.dataset.manual = 'true';
+            scheduleArToEn();
+          }
+        });
+
+        function scheduleArToEn() {
+          if (enEl.dataset.manual === 'true') return;
+          clearTimeout(timers[keyName + '_ar']);
+          timers[keyName + '_ar'] = setTimeout(async () => {
+            const tr = await translatePair(arEl.value, 'en');
+            if (tr && enEl.dataset.manual !== 'true') enEl.value = tr;
+          }, 320);
+        }
+
+        arEl.addEventListener('input', () => {
+          arEl.dataset.manual = 'true';
+          scheduleArToEn();
+        });
+        arEl.addEventListener('blur', async () => {
+          if (containsArabic(arEl.value) && !enEl.value.trim()) {
+            const tr = await translatePair(arEl.value, 'en');
+            if (tr) enEl.value = tr;
+          }
+        });
+      }
+
+      function normalizePosBaseUrl(raw) {
+        let v = String(raw || '').trim();
+        if (!v) return '';
+        if (!/^https?:\/\//i.test(v)) v = 'http://' + v;
+        v = v.replace(/\/+$/, '');
+        if (!/:\d+$/.test(v) && !v.includes('/api')) {
+          v = v + ':6060';
+        }
+        return v;
+      }
+
+      async function fetchPosProducts() {
+        const base = normalizePosBaseUrl(document.getElementById('inpPosIp').value);
+        if (!base) {
+          alert('Enter POS IP / address first.');
+          return;
+        }
+        try { localStorage.setItem(POS_IP_STORAGE, base); } catch (_) {}
+        setBadge('POS...', true);
+        try {
+          const res = await fetch(base + '/api/products');
+          const json = await res.json();
+          const list = Array.isArray(json) ? json : (Array.isArray(json.data) ? json.data : []);
+          posProducts = list;
+          selectedPosIndices.clear();
+          renderPosPickList();
+          setBadge('POS (' + list.length + ')', true);
+        } catch (e) {
+          setBadge('POS Err', false);
+          alert('Could not fetch from POS IP (' + base + '): ' + e.message);
+        }
+      }
+
+      function renderPosPickList() {
+        const q = (document.getElementById('inpPosSearch').value || '').trim().toLowerCase();
+        const box = document.getElementById('posPickList');
+        box.innerHTML = '';
+
+        const filtered = posProducts
+          .map((p, idx) => ({ p, idx }))
+          .filter(({ p }) => {
+            if (!q) return true;
+            return String(p.name_en || '').toLowerCase().includes(q) ||
+                   String(p.name_ar || '').includes(q) ||
+                   String(p.category || '').toLowerCase().includes(q);
+          });
+
+        if (!filtered.length) {
+          box.innerHTML = '<div style="padding:10px; color:#94a3b8; font-size:11.5px;">No matching POS products.</div>';
+          return;
+        }
+
+        filtered.forEach(({ p, idx }) => {
+          const row = document.createElement('div');
+          row.className = 'pos-pick-row';
+          const chk = document.createElement('input');
+          chk.type = 'checkbox';
+          chk.checked = selectedPosIndices.has(idx);
+          chk.addEventListener('change', () => {
+            if (chk.checked) selectedPosIndices.add(idx);
+            else selectedPosIndices.delete(idx);
+          });
+
+          const info = document.createElement('div');
+          info.style.flex = '1';
+          const vars = Array.isArray(p.variants) && p.variants.length
+            ? ' • Sizes: ' + p.variants.map(v => v.variant_name + ':' + (parseFloat(v.selling_price) || 0).toFixed(2)).join(', ')
+            : '';
+          info.innerHTML = '<b>' + esc(p.name_en || p.name_ar) + '</b> <span style="color:#fde047;">(' + esc(p.category || 'GENERAL') + ')</span>' +
+            '<br><span style="color:#4ade80; font-weight:800;">' + (parseFloat(p.selling_price) || 0).toFixed(2) + ' SAR</span>' +
+            '<span style="color:#94a3b8; font-size:10.5px;">' + esc(vars) + '</span>';
+
+          row.appendChild(chk);
+          row.appendChild(info);
+          box.appendChild(row);
+        });
+      }
+
+      async function addSelectedPosToSupabase() {
+        if (!selectedPosIndices.size) {
+          alert('Select at least one POS product first.');
+          return;
+        }
+        const nowBase = Date.now();
+        let i = 0;
+        for (const idx of selectedPosIndices) {
+          const p = posProducts[idx];
+          if (!p) continue;
+          const catEn = String(p.category || 'GENERAL').trim().toUpperCase();
+          const catAr = await translatePair(catEn, 'ar');
+          const nameEn = String(p.name_en || p.name_ar || '').trim();
+          const nameAr = String(p.name_ar || '').trim() || await translatePair(nameEn, 'ar');
+          const vars = Array.isArray(p.variants) ? p.variants.map(v => ({
+            name_en: String(v.variant_name || '').trim(),
+            name_ar: String(v.variant_name_ar || '').trim() || v.variant_name || '',
+            price: parseFloat(v.selling_price) || 0
+          })) : [];
+          const pr = vars.length > 0 ? vars[0].price : (parseFloat(p.selling_price) || 0);
+
+          const payload = {
+            id: nowBase + (i++),
+            category: catEn,
+            category_ar: catAr,
+            sub_category: 'General',
+            name_en: nameEn,
+            name_ar: nameAr,
+            image_url: '',
+            size: vars[0] ? vars[0].name_en : '',
+            size_ar: vars[0] ? vars[0].name_ar : '',
+            price: pr,
+            offer_percent: 0,
+            variants: vars,
+            active: true,
+            is_all_day: true,
+            time_from: '',
+            time_to: '',
+            days: [],
+            updated_at: new Date().toISOString()
+          };
+
+          await fetch(SB_URL + '/rest/v1/wa_menu_items', {
+            method: 'POST',
+            headers: Object.assign({}, sbHeaders(), { 'Prefer': 'resolution=merge-duplicates,return=representation' }),
+            body: JSON.stringify(payload)
+          });
+        }
+        selectedPosIndices.clear();
+        renderPosPickList();
+        await loadAll();
+        alert('Selected POS items added to Pre-Order Menu!');
       }
 
       async function loadAll() {
@@ -313,10 +555,10 @@
 
           const iRes = await fetch(SB_URL + '/rest/v1/wa_menu_items?order=id.desc', { headers: sbHeaders() });
           const iJson = await iRes.json();
-          items = Array.isArray(iJson) ? iJson : [];
-          setBadge('Synced (' + items.length + ')', true);
-          renderTable();
-          refreshCategoryDatalist();
+          menuItems = Array.isArray(iJson) ? iJson : [];
+          setBadge('Synced (' + menuItems.length + ')', true);
+          renderSavedList();
+          refreshCatDatalists();
         } catch (e) {
           setBadge('Error', false);
           alert('Load error: ' + e.message);
@@ -326,10 +568,7 @@
       async function saveSettings() {
         const shopName = (document.getElementById('cfgShopName').value || 'PRE-ORDER MENU').trim();
         let shopNameAr = (document.getElementById('cfgShopNameAr').value || '').trim();
-        if (shopName && !shopNameAr) {
-          shopNameAr = await translateText(shopName);
-          document.getElementById('cfgShopNameAr').value = shopNameAr;
-        }
+        if (shopName && !shopNameAr) shopNameAr = await translatePair(shopName, 'ar');
         const waPhone = (document.getElementById('cfgWaPhone').value || '').replace(/\D/g, '');
         const shopPhone = (document.getElementById('cfgShopPhone').value || '').trim();
         const vatNo = (document.getElementById('cfgVatNo').value || '').trim();
@@ -354,89 +593,27 @@
         }
       }
 
-      async function translateText(txt) {
-        const clean = String(txt || '').trim();
-        if (!clean) return '';
-        const low = clean.toLowerCase();
-        if (saudiDict[low]) return saudiDict[low];
-        const parts = low.split(/\s+/);
-        if (parts.length > 1 && parts.every(w => saudiDict[w])) {
-          return parts.map(w => saudiDict[w]).join(' ');
-        }
-        try {
-          const r = await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ar&dt=t&q=' + encodeURIComponent(clean));
-          const j = await r.json();
-          if (j && Array.isArray(j[0])) {
-            return j[0].map(p => (p && p[0]) ? p[0] : '').join('').trim();
-          }
-        } catch (_) {}
-        return '';
-      }
-
-      function onNameEnInput(force = false) {
-        const enVal = document.getElementById('inpNameEn').value;
-        const arEl = document.getElementById('inpNameAr');
-        if (!force && arEl.dataset.manual === 'true') return;
-        clearTimeout(trTimer);
-        trTimer = setTimeout(async () => {
-          const tr = await translateText(enVal);
-          if (tr && (force || arEl.dataset.manual !== 'true')) {
-            arEl.value = tr;
-          }
-        }, 250);
-      }
-
-      function handleArKey(e) {
-        if (!arKbdOn || e.ctrlKey || e.altKey || e.metaKey) return;
-        const ch = arMap[String(e.key || '').toLowerCase()];
-        if (ch) {
-          e.preventDefault();
-          const el = e.target;
-          const s = el.selectionStart || 0;
-          const end = el.selectionEnd || 0;
-          el.value = el.value.slice(0, s) + ch + el.value.slice(end);
-          el.selectionStart = el.selectionEnd = s + ch.length;
-          el.dataset.manual = 'true';
-        }
-      }
-
       function addSizeRow(v = {}) {
         const cont = document.getElementById('sizesContainer');
         const row = document.createElement('div');
         row.className = 'size-row';
 
-        const nEn = v.name_en || v.variant_name || '';
-        const nAr = v.name_ar || v.variant_name_ar || '';
-        const pr = v.price != null ? v.price : (v.selling_price != null ? v.selling_price : '');
-
         const iEn = document.createElement('input');
         iEn.type = 'text';
-        iEn.placeholder = 'Size (e.g. Small)';
-        iEn.value = nEn;
+        iEn.placeholder = 'Size (EN)';
+        iEn.value = v.name_en || v.variant_name || '';
 
         const iAr = document.createElement('input');
         iAr.type = 'text';
-        iAr.placeholder = 'عربي';
+        iAr.placeholder = 'الحجم (عربي)';
         iAr.dir = 'rtl';
-        iAr.value = nAr;
-        iAr.addEventListener('keydown', handleArKey);
-        iAr.addEventListener('input', () => { iAr.dataset.manual = 'true'; });
-
-        iEn.addEventListener('input', async () => {
-          if (iAr.dataset.manual === 'true') return;
-          const tr = await translateText(iEn.value);
-          if (tr && iAr.dataset.manual !== 'true') iAr.value = tr;
-        });
-        iEn.addEventListener('blur', async () => {
-          const tr = await translateText(iEn.value);
-          if (tr && iAr.dataset.manual !== 'true') iAr.value = tr;
-        });
+        iAr.value = v.name_ar || v.variant_name_ar || '';
 
         const iPr = document.createElement('input');
         iPr.type = 'number';
         iPr.step = '0.01';
         iPr.placeholder = 'Price';
-        iPr.value = pr;
+        iPr.value = v.price != null ? v.price : (v.selling_price != null ? v.selling_price : '');
 
         const bDel = document.createElement('button');
         bDel.type = 'button';
@@ -444,6 +621,8 @@
         bDel.style.padding = '5px';
         bDel.innerText = '✕';
         bDel.addEventListener('click', () => row.remove());
+
+        bindBidirectionalInputs(iEn, iAr, 'sz_' + Math.random().toString(36).slice(2, 7));
 
         row.appendChild(iEn);
         row.appendChild(iAr);
@@ -469,9 +648,9 @@
           const en = (inputs[0]?.value || '').trim();
           const ar = (inputs[1]?.value || '').trim();
           const pr = parseFloat(inputs[2]?.value);
-          if (en) {
+          if (en || ar) {
             out.push({
-              name_en: en,
+              name_en: en || ar,
               name_ar: ar || en,
               price: isNaN(pr) ? 0 : pr
             });
@@ -480,35 +659,20 @@
         return out;
       }
 
-      function handlePhoto(e) {
-        const file = e.target.files && e.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = function(ev) {
-          const img = new Image();
-          img.onload = function() {
-            const maxW = 240;
-            const sc = img.width > maxW ? (maxW / img.width) : 1;
-            const c = document.createElement('canvas');
-            c.width = Math.round(img.width * sc);
-            c.height = Math.round(img.height * sc);
-            c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-            const dataUrl = c.toDataURL('image/jpeg', 0.72);
-            document.getElementById('inpImageUrl').value = dataUrl;
-            document.getElementById('photoPreview').innerHTML = '<img src="' + dataUrl + '" style="height:44px; border-radius:6px;" />';
-          };
-          img.src = ev.target.result;
-        };
-        reader.readAsDataURL(file);
+      function syncScheduleVisibility() {
+        const isAll = document.getElementById('chkAllDay').checked;
+        document.getElementById('customScheduleWrap').style.display = isAll ? 'none' : 'block';
       }
 
       function resetForm() {
         document.getElementById('editId').value = '';
-        document.getElementById('formTitle').innerText = '➕ Add / Edit Menu Item';
-        document.getElementById('inpImageUrl').value = '';
-        document.getElementById('inpPhotoFile').value = '';
-        document.getElementById('photoPreview').innerHTML = 'No Photo';
+        document.getElementById('formTitle').innerText = '➕ Add / Edit Pre-Order Item';
+        document.getElementById('inpCatEn').value = '';
+        document.getElementById('inpCatEn').dataset.manual = '';
+        document.getElementById('inpCatAr').value = '';
+        document.getElementById('inpCatAr').dataset.manual = '';
         document.getElementById('inpNameEn').value = '';
+        document.getElementById('inpNameEn').dataset.manual = '';
         document.getElementById('inpNameAr').value = '';
         document.getElementById('inpNameAr').dataset.manual = '';
         document.getElementById('sizesContainer').innerHTML = '';
@@ -523,15 +687,24 @@
       }
 
       async function saveItem() {
-        const cat = (document.getElementById('inpCat').value || '').trim().toUpperCase();
-        const nameEn = (document.getElementById('inpNameEn').value || '').trim();
+        let catEn = (document.getElementById('inpCatEn').value || '').trim().toUpperCase();
+        let catAr = (document.getElementById('inpCatAr').value || '').trim();
+        let nameEn = (document.getElementById('inpNameEn').value || '').trim();
         let nameAr = (document.getElementById('inpNameAr').value || '').trim();
-        const imgUrl = (document.getElementById('inpImageUrl').value || '').trim();
+
+        if (!catEn && catAr) catEn = (await translatePair(catAr, 'en')) || catAr;
+        if (catEn && !catAr) catAr = await translatePair(catEn, 'ar');
+        if (!nameEn && nameAr) nameEn = (await translatePair(nameAr, 'en')) || nameAr;
+        if (nameEn && !nameAr) nameAr = await translatePair(nameEn, 'ar');
+
+        if (!catEn || !nameEn) {
+          alert('Please enter Category and Item Name.');
+          return;
+        }
+
         const sizes = collectSizes();
         let price = parseFloat(document.getElementById('inpPrice').value);
-        if ((isNaN(price) || price <= 0) && sizes.length > 0) {
-          price = parseFloat(sizes[0].price) || 0;
-        }
+        if ((isNaN(price) || price <= 0) && sizes.length > 0) price = parseFloat(sizes[0].price) || 0;
         const offerPct = Math.max(0, Math.min(95, parseFloat(document.getElementById('inpOffer').value) || 0));
         const active = document.getElementById('selActive').value === '1';
         const isAllDay = document.getElementById('chkAllDay').checked;
@@ -539,23 +712,15 @@
         const timeTo = isAllDay ? '' : (document.getElementById('inpTimeTo').value || '');
         const days = isAllDay ? [] : Array.from(document.querySelectorAll('#daysBox input[type="checkbox"]:checked')).map(b => Number(b.value));
 
-        if (!cat || !nameEn) {
-          alert('Category and English Item Name are required.');
-          return;
-        }
-        if (!nameAr) {
-          nameAr = await translateText(nameEn);
-          document.getElementById('inpNameAr').value = nameAr;
-        }
-
         const editId = document.getElementById('editId').value;
         const payload = {
           id: editId ? Number(editId) : Date.now(),
-          category: cat,
+          category: catEn,
+          category_ar: catAr,
           sub_category: 'General',
           name_en: nameEn,
           name_ar: nameAr,
-          image_url: imgUrl,
+          image_url: '',
           size: sizes[0] ? sizes[0].name_en : '',
           size_ar: sizes[0] ? sizes[0].name_ar : '',
           price: isNaN(price) ? 0 : price,
@@ -584,19 +749,15 @@
       }
 
       function editRow(id) {
-        const it = items.find(x => Number(x.id) === Number(id));
+        const it = menuItems.find(x => Number(x.id) === Number(id));
         if (!it) return;
         resetForm();
         document.getElementById('editId').value = it.id;
-        document.getElementById('formTitle').innerText = '✏️ Edit Menu Item';
-        document.getElementById('inpCat').value = it.category || '';
-        document.getElementById('inpImageUrl').value = it.image_url || '';
-        if (it.image_url) {
-          document.getElementById('photoPreview').innerHTML = '<img src="' + it.image_url + '" style="height:44px; border-radius:6px;" />';
-        }
+        document.getElementById('formTitle').innerText = '✏️ Edit Pre-Order Item';
+        document.getElementById('inpCatEn').value = it.category || '';
+        document.getElementById('inpCatAr').value = it.category_ar || '';
         document.getElementById('inpNameEn').value = it.name_en || '';
         document.getElementById('inpNameAr').value = it.name_ar || '';
-        document.getElementById('inpNameAr').dataset.manual = it.name_ar ? 'true' : '';
         document.getElementById('inpPrice').value = it.price != null ? it.price : '';
         document.getElementById('inpOffer').value = it.offer_percent != null ? it.offer_percent : 0;
         document.getElementById('selActive').value = it.active === false ? '0' : '1';
@@ -608,21 +769,22 @@
         document.getElementById('inpTimeTo').value = it.time_to || '';
         const dSet = new Set(Array.isArray(it.days) ? it.days.map(Number) : []);
         document.querySelectorAll('#daysBox input[type="checkbox"]').forEach(b => { b.checked = dSet.has(Number(b.value)); });
-
         if (Array.isArray(it.variants)) it.variants.forEach(addSizeRow);
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
 
-      async function toggleRowActive(it) {
+      async function patchItemInline(id, patchObj) {
         try {
-          await fetch(SB_URL + '/rest/v1/wa_menu_items?id=eq.' + it.id, {
+          patchObj.updated_at = new Date().toISOString();
+          const res = await fetch(SB_URL + '/rest/v1/wa_menu_items?id=eq.' + id, {
             method: 'PATCH',
             headers: sbHeaders(),
-            body: JSON.stringify({ active: !(it.active !== false) })
+            body: JSON.stringify(patchObj)
           });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
           await loadAll();
         } catch (e) {
-          alert('Error: ' + e.message);
+          alert('Inline update failed: ' + e.message);
         }
       }
 
@@ -635,105 +797,186 @@
           });
           await loadAll();
         } catch (e) {
-          alert('Error: ' + e.message);
+          alert('Delete error: ' + e.message);
         }
       }
 
       function esc(s) {
-        return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        return String(s || '').replace(/&/g, '&').replace(/</g, '<').replace(/>/g, '>');
       }
 
-      function refreshCategoryDatalist() {
-        const cats = [...new Set(items.map(i => (i.category || '').trim().toUpperCase()).filter(Boolean))];
-        document.getElementById('catList').innerHTML = cats.map(c => '<option value="' + esc(c) + '"></option>').join('');
+      function refreshCatDatalists() {
+        const ens = [...new Set(menuItems.map(i => (i.category || '').trim().toUpperCase()).filter(Boolean))];
+        const ars = [...new Set(menuItems.map(i => (i.category_ar || '').trim()).filter(Boolean))];
+        document.getElementById('catEnList').innerHTML = ens.map(c => '<option value="' + esc(c) + '"></option>').join('');
+        document.getElementById('catArList').innerHTML = ars.map(c => '<option value="' + esc(c) + '"></option>').join('');
       }
 
-      function renderTable() {
-        document.getElementById('itemCount').innerText = String(items.length);
-        const tb = document.getElementById('itemsBody');
-        tb.innerHTML = '';
-        if (!items.length) {
-          tb.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:16px; color:#94a3b8;">No items added yet.</td></tr>';
+      function renderSavedList() {
+        const q = (document.getElementById('inpFilterSaved').value || '').trim().toLowerCase();
+        const filtered = menuItems.filter(it => {
+          if (!q) return true;
+          return String(it.name_en || '').toLowerCase().includes(q) ||
+                 String(it.name_ar || '').includes(q) ||
+                 String(it.category || '').toLowerCase().includes(q) ||
+                 String(it.category_ar || '').includes(q);
+        });
+
+        document.getElementById('itemCount').innerText = String(filtered.length);
+        const cont = document.getElementById('savedItemsList');
+        cont.innerHTML = '';
+
+        if (!filtered.length) {
+          cont.innerHTML = '<div style="padding:16px; text-align:center; color:#94a3b8;">No items found.</div>';
           return;
         }
-        items.forEach(it => {
-          const tr = document.createElement('tr');
+
+        filtered.forEach(it => {
           const isAct = it.active !== false;
           const off = parseFloat(it.offer_percent) || 0;
           const basePr = parseFloat(it.price) || 0;
           const netPr = off > 0 ? (basePr * (1 - off / 100)) : basePr;
-          const vTxt = Array.isArray(it.variants) && it.variants.length
-            ? '<br><span style="color:#38bdf8; font-size:11px;">Sizes: ' + it.variants.map(v => esc(v.name_en) + ' (' + (parseFloat(v.price) || 0).toFixed(2) + ')').join(', ') + '</span>'
+          const hasCustom = (it.is_all_day === false) || Boolean(it.time_from || it.time_to) || (Array.isArray(it.days) && it.days.length > 0);
+          const schedMode = !hasCustom ? 'all_day' : 'custom';
+
+          const card = document.createElement('div');
+          card.className = 'item-manage-card';
+
+          const top = document.createElement('div');
+          top.className = 'item-top-line';
+
+          const vSummary = Array.isArray(it.variants) && it.variants.length
+            ? '<div style="font-size:11px; color:#38bdf8; margin-top:2px;">Sizes: ' +
+                it.variants.map(v => esc(v.name_en) + (v.name_ar ? '/' + esc(v.name_ar) : '') + ' (' + (parseFloat(v.price) || 0).toFixed(2) + ')').join(' • ') +
+              '</div>'
             : '';
 
-          const hasCustom = (it.is_all_day === false) || Boolean(it.time_from || it.time_to) || (Array.isArray(it.days) && it.days.length > 0);
-          const schedTxt = !hasCustom
-            ? 'All Day'
-            : (((it.time_from || it.time_to) ? ((it.time_from || '00:00') + '-' + (it.time_to || '23:59')) : 'Any Time') +
-               ' | ' + ((Array.isArray(it.days) && it.days.length) ? it.days.map(d => DAY_NAMES[d]).join(',') : 'All Days'));
+          const schedBadge = !hasCustom
+            ? 'All Time'
+            : (((it.time_from || '00:00') + ' - ' + (it.time_to || '23:59')) +
+               ((Array.isArray(it.days) && it.days.length) ? ' (' + it.days.map(d => DAY_NAMES[d]).join(',') + ')' : ''));
 
-          tr.innerHTML =
-            '<td><b>' + esc(it.category) + '</b></td>' +
-            '<td>' + (it.image_url ? '<img src="' + it.image_url + '" style="width:28px;height:28px;object-fit:cover;border-radius:4px;vertical-align:middle;margin-right:6px;" />' : '') +
-              '<b>' + esc(it.name_en) + '</b><br><span style="color:#94a3b8;">' + esc(it.name_ar) + '</span>' + vTxt + '</td>' +
-            '<td><b style="color:#4ade80;">' + netPr.toFixed(2) + ' SAR</b>' + (off > 0 ? '<br><span class="offer-tag">' + off + '% OFF (was ' + basePr.toFixed(2) + ')</span>' : '') + '</td>' +
-            '<td style="font-size:11px;">' + esc(schedTxt) + '</td>' +
-            '<td><span class="' + (isAct ? 'badge-on' : 'badge-off') + '">' + (isAct ? 'ACTIVE' : 'INACTIVE') + '</span></td>' +
-            '<td style="white-space:nowrap;"></td>';
+          top.innerHTML =
+            '<div>' +
+              '<span style="font-size:11px; color:#fde047; font-weight:900;">' + esc(it.category) + (it.category_ar ? ' / ' + esc(it.category_ar) : '') + '</span>' +
+              '<div style="font-size:13.5px; font-weight:900; color:#fff;">' + esc(it.name_en) + (it.name_ar ? ' • ' + esc(it.name_ar) : '') + '</div>' +
+              '<div style="font-size:12px; color:#4ade80; font-weight:800;">' + netPr.toFixed(2) + ' SAR' +
+                (off > 0 ? ' <span style="color:#fde047;">(' + off + '% OFF)</span>' : '') +
+                ' <span style="color:#94a3b8; font-size:11px;">| ' + esc(schedBadge) + '</span>' +
+              '</div>' +
+              vSummary +
+            '</div>' +
+            '<span class="' + (isAct ? 'badge-on' : 'badge-off') + '">' + (isAct ? 'ACTIVE' : 'INACTIVE') + '</span>';
 
-          const tdAct = tr.lastChild;
-          const bTog = document.createElement('button');
-          bTog.type = 'button'; bTog.className = 'act-btn btn-amber'; bTog.innerText = isAct ? 'Off' : 'On';
-          bTog.addEventListener('click', () => toggleRowActive(it));
+          const inlineGrid = document.createElement('div');
+          inlineGrid.className = 'inline-controls';
 
-          const bEd = document.createElement('button');
-          bEd.type = 'button'; bEd.className = 'act-btn btn-blue'; bEd.innerText = 'Edit';
-          bEd.addEventListener('click', () => editRow(it.id));
+          const dMode = document.createElement('div');
+          dMode.innerHTML = '<span class="mini-lbl">Time Mode</span>';
+          const selMode = document.createElement('select');
+          selMode.className = 'mini-sel';
+          selMode.innerHTML = '<option value="all_day"' + (schedMode === 'all_day' ? ' selected' : '') + '>All Time</option><option value="custom"' + (schedMode === 'custom' ? ' selected' : '') + '>Time Window</option>';
+          dMode.appendChild(selMode);
 
-          const bDel = document.createElement('button');
-          bDel.type = 'button'; bDel.className = 'act-btn btn-red'; bDel.innerText = '✕';
-          bDel.addEventListener('click', () => deleteRow(it.id));
+          const dFrom = document.createElement('div');
+          dFrom.innerHTML = '<span class="mini-lbl">From</span>';
+          const inpF = document.createElement('input');
+          inpF.type = 'time'; inpF.className = 'mini-inp'; inpF.value = it.time_from || '';
+          dFrom.appendChild(inpF);
 
-          tdAct.appendChild(bTog); tdAct.appendChild(bEd); tdAct.appendChild(bDel);
-          tb.appendChild(tr);
+          const dTo = document.createElement('div');
+          dTo.innerHTML = '<span class="mini-lbl">To</span>';
+          const inpT = document.createElement('input');
+          inpT.type = 'time'; inpT.className = 'mini-inp'; inpT.value = it.time_to || '';
+          dTo.appendChild(inpT);
+
+          const dOff = document.createElement('div');
+          dOff.innerHTML = '<span class="mini-lbl">Offer %</span>';
+          const inpO = document.createElement('input');
+          inpO.type = 'number'; inpO.min = '0'; inpO.max = '95'; inpO.className = 'mini-inp'; inpO.value = String(off);
+          dOff.appendChild(inpO);
+
+          inlineGrid.appendChild(dMode);
+          inlineGrid.appendChild(dFrom);
+          inlineGrid.appendChild(dTo);
+          inlineGrid.appendChild(dOff);
+
+          const actRow = document.createElement('div');
+          actRow.className = 'card-actions';
+
+          const btnTog = document.createElement('button');
+          btnTog.type = 'button';
+          btnTog.className = 'btn ' + (isAct ? 'btn-amber' : 'btn-green');
+          btnTog.innerText = isAct ? '⏸ Set Inactive' : '▶ Set Active';
+          btnTog.addEventListener('click', () => patchItemInline(it.id, { active: !isAct }));
+
+          const btnApplyInline = document.createElement('button');
+          btnApplyInline.type = 'button';
+          btnApplyInline.className = 'btn btn-blue';
+          btnApplyInline.innerText = '⚡ Apply Time/Offer';
+          btnApplyInline.addEventListener('click', () => {
+            const isAll = selMode.value === 'all_day';
+            const newOff = Math.max(0, Math.min(95, parseFloat(inpO.value) || 0));
+            patchItemInline(it.id, {
+              is_all_day: isAll,
+              time_from: isAll ? '' : (inpF.value || ''),
+              time_to: isAll ? '' : (inpT.value || ''),
+              offer_percent: newOff
+            });
+          });
+
+          const btnEdit = document.createElement('button');
+          btnEdit.type = 'button';
+          btnEdit.className = 'btn';
+          btnEdit.innerText = '✏️ Edit';
+          btnEdit.addEventListener('click', () => editRow(it.id));
+
+          const btnDel = document.createElement('button');
+          btnDel.type = 'button';
+          btnDel.className = 'btn btn-red';
+          btnDel.innerText = '🗑️';
+          btnDel.addEventListener('click', () => deleteRow(it.id));
+
+          actRow.appendChild(btnTog);
+          actRow.appendChild(btnApplyInline);
+          actRow.appendChild(btnEdit);
+          actRow.appendChild(btnDel);
+
+          card.appendChild(top);
+          card.appendChild(inlineGrid);
+          card.appendChild(actRow);
+          cont.appendChild(card);
         });
       }
 
+      bindBidirectionalInputs(
+        document.getElementById('cfgShopName'),
+        document.getElementById('cfgShopNameAr'),
+        'shop'
+      );
+      bindBidirectionalInputs(
+        document.getElementById('inpCatEn'),
+        document.getElementById('inpCatAr'),
+        'cat'
+      );
+      bindBidirectionalInputs(
+        document.getElementById('inpNameEn'),
+        document.getElementById('inpNameAr'),
+        'item'
+      );
+
       document.getElementById('btnReload').addEventListener('click', loadAll);
-      document.getElementById('cfgShopName').addEventListener('input', () => {
-        clearTimeout(shopTrTimer);
-        shopTrTimer = setTimeout(async () => {
-          const arEl = document.getElementById('cfgShopNameAr');
-          if (arEl.dataset.manual === 'true') return;
-          const tr = await translateText(document.getElementById('cfgShopName').value);
-          if (tr && arEl.dataset.manual !== 'true') arEl.value = tr;
-        }, 300);
-      });
-      document.getElementById('cfgShopNameAr').addEventListener('keydown', handleArKey);
-      document.getElementById('cfgShopNameAr').addEventListener('input', function() { this.dataset.manual = 'true'; });
-      document.getElementById('btnTrShop').addEventListener('click', async () => {
-        const tr = await translateText(document.getElementById('cfgShopName').value);
-        if (tr) document.getElementById('cfgShopNameAr').value = tr;
-      });
+      document.getElementById('btnFetchPos').addEventListener('click', fetchPosProducts);
+      document.getElementById('inpPosSearch').addEventListener('input', renderPosPickList);
+      document.getElementById('btnAddSelectedPos').addEventListener('click', addSelectedPosToSupabase);
       document.getElementById('btnSaveSettings').addEventListener('click', saveSettings);
+      document.getElementById('inpFilterSaved').addEventListener('input', renderSavedList);
 
-      document.getElementById('inpPhotoFile').addEventListener('change', handlePhoto);
-      document.getElementById('btnRemovePhoto').addEventListener('click', () => {
-        document.getElementById('inpImageUrl').value = '';
-        document.getElementById('inpPhotoFile').value = '';
-        document.getElementById('photoPreview').innerHTML = 'No Photo';
-      });
-
-      document.getElementById('inpNameEn').addEventListener('input', () => onNameEnInput(false));
-      document.getElementById('inpNameEn').addEventListener('blur', () => onNameEnInput(true));
-      document.getElementById('inpNameAr').addEventListener('keydown', handleArKey);
-      document.getElementById('inpNameAr').addEventListener('input', function() { this.dataset.manual = 'true'; });
       document.getElementById('btnArKbd').addEventListener('click', function() {
         arKbdOn = !arKbdOn;
-        this.innerText = arKbdOn ? '⌨️ AR ON' : '⌨️ EN';
+        this.innerText = arKbdOn ? '⌨️ AR' : '⌨️ EN';
         this.className = arKbdOn ? 'btn btn-ar-on' : 'btn';
       });
-      document.getElementById('btnForceTr').addEventListener('click', () => onNameEnInput(true));
 
       document.getElementById('btnAdd4Sizes').addEventListener('click', addFourDefaultSizes);
       document.getElementById('btnAddSize').addEventListener('click', () => addSizeRow());
@@ -742,6 +985,10 @@
       document.getElementById('btnResetForm').addEventListener('click', resetForm);
 
       window.addEventListener('DOMContentLoaded', () => {
+        try {
+          const savedIp = localStorage.getItem(POS_IP_STORAGE);
+          if (savedIp) document.getElementById('inpPosIp').value = savedIp;
+        } catch (_) {}
         syncScheduleVisibility();
         loadAll();
       });
