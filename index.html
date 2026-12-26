@@ -109,7 +109,7 @@ label{font-size:13px;font-weight:600}
     <p>Fast Line Fast Food · حي أبرق الرغامة، جدة · 0507807891 · Open 24 hours</p>
   </header>
   <div id="demoBar">⚠️ DEMO MODE - Supabase not configured, orders saved on this device only. / وضع تجريبي</div>
-  <div id="closedMsg" class="closed" style="display:none">🔴 الطلبات متوقفة حالياً<br>Online ordering is currently closed</div>
+  <div id="closedMsg" class="closed" style="display:none">🔴 المطعم غير متصل حالياً<br>We are offline right now. Ordering is not available.<br><a href="tel:0507807891">📞 0507807891</a></div>
   <div id="menuWrap">
     <div class="tabs" id="catTabs"></div>
     <div class="grid" id="itemGrid"></div>
@@ -187,8 +187,7 @@ let settings = { online_on:true };
 let orders = [];
 
 async function loadSettings(){
-  if(sb){ const {data}=await sb.from('settings').select('*').eq('id',1).single();
-    if(data) settings=data; }
+  if(sb){ const {data}=await sb.rpc('shop_open'); settings={online_on:data===true}; }
   else settings = JSON.parse(localStorage.getItem('fl_settings')||'{"online_on":true}');
 }
 async function saveSettings(){
@@ -310,6 +309,7 @@ function cartQty(i,d){ cart[i].qty+=d; if(cart[i].qty<=0)cart.splice(i,1);
 async function submitOrder(){
   const name=$('cName').value.trim(), phone=$('cPhone').value.trim();
   if(!name||!phone){ alert('الاسم ورقم الجوال مطلوب | Name and mobile required'); return; }
+  await loadSettings();
   if(!settings.online_on){ alert('الطلبات متوقفة | Ordering closed'); return; }
   const total0=cartTotal();
   const {data:rows}=await sb.from('menu_items').select('item_en,variant_en,price,available');
