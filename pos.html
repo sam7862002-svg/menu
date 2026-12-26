@@ -1,0 +1,108 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{font-family:sans-serif;margin:8px;background:#f3f4f6}input,button{font-size:17px;padding:12px;margin:4px 0;border-radius:10px;border:1px solid #ccc}input,.big{width:100%;box-sizing:border-box}
+.o{background:#fff;border-radius:12px;padding:10px;margin:8px 0}.new{border:3px solid #ea580c}.g{background:#16a34a;color:#fff;border:0;font-weight:700}</style></head><body>
+<div id="login"><h3>Fast Line POS</h3><input id="em" type="email" placeholder="Email"><input id="pw" type="password" placeholder="Password"><button class="big g" id="go">Login</button></div>
+<div id="main" hidden><b id="msg"></b><div><button data-t="live">Orders</button> <button data-t="history">History</button> <button id="ar"></button> <button id="site">🔗 Update link</button></div><div id="view"></div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script>
+// draws the invoice on a 384px (58mm) canvas so Arabic prints correctly
+function receipt(o,ar){
+  const L=[],add=(t,size=24,al='center')=>L.push({t:String(t??''),size,al}),hr=()=>L.push({hr:1});
+  const row=(t,r,size=26)=>L.push({t:String(t),r,size,al:'left'});
+  if(ar) add('مطاعم الخط السريع',30);
+  add('FAST LINE FAST FOOD',28); add(ar?'حي أبرق الرغامة، جدة':'Abraq Al Rughamah, Jeddah',22); add('0507807891',22); hr();
+  add('ORDER #'+o.id,40); add(o.type==='delivery'?'DELIVERY':'PICKUP',30); add(new Date(o.created_at).toLocaleString('en-GB'),22); hr();
+  add(o.customer_name,26,'left'); add(o.customer_phone,30,'left');
+  if(o.type==='delivery'&&o.address) add(o.address,24,'left');
+  if(o.distance_km) add(o.distance_km+' km',24,'left');
+  if(o.notes) add('Note: '+o.notes,24,'left'); hr();
+  row('QTY  ITEM','SAR',22); hr();
+  for(const i of o.items){
+    const [name,...size]=String(i.nameEn).split(' - ');
+    row(i.qty+' x '+name,(i.qty*i.price).toFixed(2),28);
+    if(size.length) add('      '+size.join(' - '),24,'left');
+    if(ar) add(i.nameAr,26,'right');
+    L.push({gap:14});
+  }
+  hr();
+  if(Number(o.delivery_fee)) row('Delivery',Number(o.delivery_fee).toFixed(2));
+  row('TOTAL SAR',Number(o.total).toFixed(2),38); hr();
+  add('VAT 15% incl: '+(o.total*15/115).toFixed(2),20); add(ar?'شكراً | Thank you':'Thank you',26);
+  const c=document.createElement('canvas'),x=c.getContext('2d'),font=s=>`bold ${s}px sans-serif`,out=[];
+  for(const l of L){
+    if(l.hr||l.gap){out.push(l);continue;}
+    x.font=font(l.size); const max=l.r!==undefined?372-x.measureText(l.r).width-12:372;
+    const indent=l.t.match(/^ */)[0]; let line='',first=true;
+    const push=()=>{out.push({...l,t:indent+line,r:first?l.r:undefined});first=false;};
+    for(const w of l.t.trim().split(/\s+/)){
+      if(line&&x.measureText(indent+line+' '+w).width>max){push();line=w;} else line=line?line+' '+w:w;
+    }
+    push();
+  }
+  const height=l=>l.hr?18:l.gap||l.size*1.4;
+  c.width=384; c.height=out.reduce((h,l)=>h+height(l),20);
+  x.fillStyle='#fff'; x.fillRect(0,0,c.width,c.height); x.fillStyle='#000'; x.textAlign='center'; x.textBaseline='top';
+  let y=6;
+  for(const l of out){
+    if(l.hr){x.fillRect(0,y+7,384,3);}
+    else if(!l.gap){
+      x.font=font(l.size); x.textAlign=l.al;
+      x.fillText(l.t,l.al==='left'?4:l.al==='right'?380:192,y,376);
+      if(l.r!==undefined){x.textAlign='right';x.fillText(l.r,380,y);}
+    }
+    y+=height(l);
+  }
+  return c.toDataURL('image/png').split(',')[1];
+}
+</script><script>
+const sb=supabase.createClient('https://qkjcviszzdptssvpguwc.supabase.co','sb_publishable_J0Z4b7NoP3VuDKdbC0WeIg_OQAlpnLQ');
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let orders=[],busy=false,tab='live',old=[];
+const arOn=()=>localStorage.getItem('ar')==='1';
+const label=()=>$('ar').textContent='Arabic: '+(arOn()?'ON':'OFF');
+async function refresh(){
+  await sb.rpc('heartbeat'); // this device keeps online ordering open
+  const {data,error}=await sb.from('orders').select('*').in('status',['new','accepted','ready']).order('id',{ascending:false});
+  $('msg').textContent=error?'⚠️ No connection':'🟢 Connected';
+  if(error) return;
+  orders=data;
+  let list=data;
+  if(tab==='history'){
+    const h=await sb.from('orders').select('*').in('status',['completed','rejected']).order('id',{ascending:false}).limit(200);
+    old=list=h.data||[];
+  }
+  $('view').innerHTML=list.map(o=>{
+    const b=(a,t,c)=>`<button class="big ${c||''}" data-a="${a}" data-id="${o.id}">${t}</button>`;
+    return `<div class="o ${o.status}"><b>#${o.id} · ${o.type==='delivery'?'Delivery':'Pickup'}</b><br>${esc(o.customer_name)} · ${esc(o.customer_phone)}<br>${esc(o.address)} ${esc(o.notes)}
+      ${o.items.map(i=>`<div>${esc(i.qty)} × ${esc(i.nameAr)} | ${esc(i.nameEn)}</div>`).join('')}<b>SAR ${esc(o.total)}</b>
+      <div>${new Date(o.created_at).toLocaleString('en-GB')} · ${o.status}</div>${o.status==='new'?b('confirm','✅ Confirm + Print','g')+b('reject','Reject'):b('print','🧾 Print again')+(tab==='live'?b('done','Done'):'')}</div>`;}).join('')||'<p>No orders</p>';
+}
+function print(o){const e=pos.print(receipt(o,arOn())); if(e) alert(e);}
+document.addEventListener('click',async e=>{
+  const {a,id,t}=e.target.dataset;
+  if(t){tab=t; return refresh();}
+  if(!a||busy) return;
+  const o=[...orders,...old].find(x=>x.id==id); busy=true; e.target.disabled=true;
+  if(a==='print') print(o);
+  else if(a!=='reject'||confirm('Reject order #'+id+'?')){
+    let q=sb.from('orders').update({status:{confirm:'accepted',reject:'rejected',done:'completed'}[a]}).eq('id',id);
+    if(a!=='done') q=q.eq('status','new'); // already handled on the computer: don't print twice
+    const {data,error}=await q.select();
+    if(error) alert(error.message); else if(a==='confirm'&&data.length) print(o);
+  }
+  busy=false; await refresh();
+});
+let started=false;
+async function start(){
+  if(started) return; started=true; $('login').hidden=true; $('main').hidden=false;
+  for(;;){
+    try{ if(!busy) await refresh(); if(orders.some(o=>o.status==='new')) pos.beep(); }catch(x){ $('msg').textContent='⚠️ '+x.message; }
+    await new Promise(r=>setTimeout(r,5000));
+  }
+}
+label();
+$('ar').onclick=()=>{localStorage.setItem('ar',arOn()?'0':'1');label();};
+$('site').onclick=()=>{const u=prompt('Website link of your order page (empty = built-in)',pos.getSite()); if(u!==null) pos.setSite(u);};
+$('go').onclick=async()=>{const {error}=await sb.auth.signInWithPassword({email:$('em').value.trim(),password:$('pw').value}); error?alert(error.message):start();};
+sb.auth.getSession().then(({data})=>{if(data.session) start();});
+</script></body></html>
