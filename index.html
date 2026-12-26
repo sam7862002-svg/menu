@@ -129,7 +129,10 @@ label{font-size:13px;font-weight:600}
   <label>رقم الجوال (واتساب) | Mobile (WhatsApp)</label><input id="cPhone" inputmode="tel">
   <label>النوع | Type</label>
   <select id="cType" onchange="renderCheckout()"><option value="pickup">استلام | Pickup</option><option value="delivery">توصيل | Delivery</option></select>
-  <div id="addrWrap" style="display:none"><label>العنوان | Address</label><input id="cAddr"></div>
+  <div id="addrWrap" style="display:none">
+  <button type="button" class="btn green" onclick="getLoc()">📍 موقعي | Send my location</button>
+  <input id="cLoc" placeholder="أو الصق الإحداثيات | or paste 21.49, 39.26" oninput="setLoc(this.value)">
+  <div id="locInfo" style="font-weight:700;margin:4px 0"></div><label>العنوان | Address</label><input id="cAddr"></div>
   <label>ملاحظات | Notes</label><input id="cNotes">
   <div id="totals" style="font-weight:700;margin-top:8px"></div>
   <button class="btn green" onclick="submitOrder()">إرسال الطلب + واتساب | Send order + WhatsApp</button>
@@ -187,7 +190,8 @@ let settings = { online_on:true };
 let orders = [];
 
 async function loadSettings(){
-  if(sb){ const {data}=await sb.rpc('shop_open'); settings={online_on:data===true}; }
+  if(sb){ const {data}=await sb.rpc('shop_open'); const {data:s}=await sb.from('settings').select('cfg').eq('id',1).single();
+    settings={online_on:data===true,cfg:s&&s.cfg}; }
   else settings = JSON.parse(localStorage.getItem('fl_settings')||'{"online_on":true}');
 }
 async function saveSettings(){
@@ -294,12 +298,40 @@ function openCheckout(){
   $('cAddr').value=saved.address||''; $('orderDone').textContent='';
   renderCheckout(); $('checkoutModal').classList.add('open');
 }
+let loc=null;
+const cfg=()=>settings.cfg||{};
+function setLoc(t){
+  const m=String(t).match(/(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)/);
+  loc=m?{lat:+m[1],lng:+m[2]}:null; renderCheckout();
+}
+function getLoc(){
+  if(!navigator.geolocation) return alert('Location not supported. Paste coordinates.');
+  $('locInfo').textContent='...';
+  navigator.geolocation.getCurrentPosition(p=>{ $('cLoc').value=p.coords.latitude.toFixed(6)+', '+p.coords.longitude.toFixed(6); setLoc($('cLoc').value); },
+    ()=>{ $('locInfo').textContent=''; alert('فعّل الموقع | Please allow location (open in Chrome/Safari)'); },{enableHighAccuracy:true,timeout:15000});
+}
+// same formula as the database, which has the final say
+function quote(){
+  if($('cType').value!=='delivery') return {fee:0};
+  const c=cfg(); if(!loc) return {fee:0,err:'📍 أرسل موقعك | Send your location'};
+  const r=x=>x*Math.PI/180;
+  const h=Math.sin(r(loc.lat-c.shop_lat)/2)**2+Math.cos(r(c.shop_lat))*Math.cos(r(loc.lat))*Math.sin(r(loc.lng-c.shop_lng)/2)**2;
+  const km=Math.round(12742*Math.asin(Math.sqrt(h))*c.factor*100)/100;
+  const t=[...(c.tiers||[])].sort((a,b)=>a.km-b.km).find(t=>t.km>=km);
+  if(!t) return {fee:0,km,err:`🚫 خارج منطقة التوصيل | Outside delivery area (${km} km)`};
+  if(cartTotal()<c.min_order) return {fee:t.fee,km,err:`الحد الأدنى | Minimum for delivery: ${money(c.min_order)}`};
+  return {fee:t.fee,km};
+}
 function renderCheckout(){
+  const on=!!cfg().delivery_on, opt=$('cType').options[1];
+  opt.disabled=opt.hidden=!on; if(!on) $('cType').value='pickup';
+  const q=quote();
+  $('locInfo').textContent=q.err||(q.km!==undefined?`🛵 ${q.km} km · ${money(q.fee)}`:'');
   $('addrWrap').style.display=$('cType').value==='delivery'?'block':'none';
   $('cartLines').innerHTML=cart.map((c,i)=>`<div class="row"><div>${c.nameAr}<br><small>${c.nameEn}</small></div>
     <div class="qty"><button onclick="cartQty(${i},-1)">−</button> <b>${c.qty}</b>
     <button onclick="cartQty(${i},1)">+</button></div><div>${money(c.price*c.qty)}</div></div>`).join('');
-  const sub=cartTotal(), fee=$('cType').value==='delivery'?DELIVERY_FEE:0;
+  const sub=cartTotal(), fee=q.fee;
   const vat=(sub+fee)*VAT_RATE/(1+VAT_RATE);
   $('totals').innerHTML=`المجموع | Total: ${money(sub+fee)}<br><small>شامل الضريبة | incl. VAT ${money(vat)}${fee?' · توصيل | Delivery '+money(fee):''}</small>`;
 }
@@ -318,17 +350,20 @@ async function submitOrder(){
     if(cartTotal()!==total0){ renderCartBar(); renderCheckout(); alert('ചില ഐറ്റങ്ങൾ / വില മാറി. വീണ്ടും പരിശോധിക്കുക | بعض الأصناف تغيرت | Menu changed, please check your cart'); return; } }
   if(!cart.length) return;
   localStorage.setItem('fl_customer',JSON.stringify({name,phone,address:$('cAddr').value}));
-  const sub=cartTotal(), fee=$('cType').value==='delivery'?DELIVERY_FEE:0;
+  const q=quote();
+  if(q.err){ renderCheckout(); alert(q.err); return; }
+  const sub=cartTotal(), fee=q.fee;
   const order={customer_name:name,customer_phone:phone,type:$('cType').value,
     address:$('cAddr').value,notes:$('cNotes').value,items:cart,
     subtotal:sub,delivery_fee:fee,total:sub+fee,status:'new',
+    ...($('cType').value==='delivery'?{lat:loc.lat,lng:loc.lng}:{}),
     created_at:new Date().toISOString()};
   try{
     const saved=await insertOrder(order);
     $('orderDone').textContent='✅ تم استلام طلبك رقم #'+saved.id+' | Order received #'+saved.id;
     // One button: order saved + WhatsApp to shop opens with details
     const lines=cart.map(c=>`${c.qty}× ${c.nameEn} - ${money(c.price*c.qty)}`).join('\n');
-    const msg=`طلب جديد #${saved.id}\n${name} - ${phone}\n${order.type}\n${lines}\nTotal: ${money(order.total)}`;
+    const msg=`طلب جديد #${saved.id}\n${name} - ${phone}\n${order.type}\n${lines}\nTotal: ${money(order.total)}${order.lat?'\nhttps://maps.google.com/?q='+order.lat+','+order.lng:''}`;
     const url='https://wa.me/'+SHOP_WHATSAPP+'?text='+encodeURIComponent(msg);
     if(!window.open(url,'_blank')) location.href=url;
     cart=[]; renderCartBar();
