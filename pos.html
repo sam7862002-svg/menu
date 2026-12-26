@@ -2,7 +2,7 @@
 <style>body{font-family:sans-serif;margin:8px;background:#f3f4f6}input,button{font-size:17px;padding:12px;margin:4px 0;border-radius:10px;border:1px solid #ccc}input,.big{width:100%;box-sizing:border-box}
 .o{background:#fff;border-radius:12px;padding:10px;margin:8px 0}.new{border:3px solid #ea580c}.g{background:#16a34a;color:#fff;border:0;font-weight:700}</style></head><body>
 <div id="login"><h3>Fast Line POS</h3><input id="em" type="email" placeholder="Email"><input id="pw" type="password" placeholder="Password"><button class="big g" id="go">Login</button></div>
-<div id="main" hidden><b id="msg"></b><div><button data-t="live">Orders</button> <button data-t="history">History</button> <button id="ar"></button> <button id="site">🔗 Update link</button></div><div id="view"></div></div>
+<div id="main" hidden><b id="msg"></b><div><button data-t="live">Orders</button> <button data-t="history">History</button> <button id="ar"></button></div><div id="view"></div><p style="text-align:right;margin-top:60px"><button id="site" style="font-size:13px;color:#888">⚙️ Update link</button></p></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script>
 // draws the invoice on a 384px (58mm) canvas so Arabic prints correctly
 function receipt(o,ar){
@@ -16,12 +16,19 @@ function receipt(o,ar){
   if(o.distance_km) add(o.distance_km+' km',24,'left');
   if(o.notes) add('Note: '+o.notes,24,'left'); hr();
   row('QTY  ITEM','SAR',22); hr();
-  for(const i of o.items){
-    const [name,...size]=String(i.nameEn).split(' - ');
-    row(i.qty+' x '+name,(i.qty*i.price).toFixed(2),28);
-    if(size.length) add('      '+size.join(' - '),24,'left');
-    if(ar) add(i.nameAr,26,'right');
-    L.push({gap:14});
+  // one heading per category, its items together underneath
+  const groups=new Map();
+  for(const i of o.items){ const k=i.catEn||'Other'; if(!groups.has(k)) groups.set(k,[]); groups.get(k).push(i); }
+  for(const [cat,list] of groups){
+    add('[ '+cat.toUpperCase()+' ]',26,'left'); L.push({gap:4});
+    for(const i of list){
+      const [name,...size]=String(i.nameEn).split(' - ');
+      row(i.qty+' x '+name,(i.qty*i.price).toFixed(2),28);
+      if(size.length) add('      '+size.join(' - '),24,'left');
+      if(ar) add(i.nameAr,26,'right');
+      L.push({gap:10});
+    }
+    L.push({gap:10});
   }
   hr();
   if(Number(o.delivery_fee)) row('Delivery',Number(o.delivery_fee).toFixed(2));
@@ -32,7 +39,7 @@ function receipt(o,ar){
     if(l.hr||l.gap){out.push(l);continue;}
     x.font=font(l.size); const max=l.r!==undefined?372-x.measureText(l.r).width-12:372;
     const indent=l.t.match(/^ */)[0]; let line='',first=true;
-    const push=()=>{out.push({...l,t:indent+line,r:first?l.r:undefined});first=false;};
+    const push=()=>{out.push({...l,t:(!first&&l.r!==undefined?'      ':indent)+line,r:first?l.r:undefined});first=false;};
     for(const w of l.t.trim().split(/\s+/)){
       if(line&&x.measureText(indent+line+' '+w).width>max){push();line=w;} else line=line?line+' '+w:w;
     }
@@ -102,7 +109,8 @@ async function start(){
 }
 label();
 $('ar').onclick=()=>{localStorage.setItem('ar',arOn()?'0':'1');label();};
-$('site').onclick=()=>{const u=prompt('Website link of your order page (empty = built-in)',pos.getSite()); if(u!==null) pos.setSite(u);};
+$('site').onclick=()=>{if(prompt('Enter code to change the website link')!=='7890') return;
+  const u=prompt('Website link of your order page',pos.getSite()); if(u&&u.trim()) pos.setSite(u);};
 $('go').onclick=async()=>{const {error}=await sb.auth.signInWithPassword({email:$('em').value.trim(),password:$('pw').value}); error?alert(error.message):start();};
 sb.auth.getSession().then(({data})=>{if(data.session) start();});
 </script></body></html>
