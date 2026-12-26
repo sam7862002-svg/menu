@@ -171,15 +171,30 @@ async function saveSettings(){
 }
 async function loadMenuFromDb(){
   if(!sb) return;
-  const {data} = await sb.from('menu_items').select('*').order('sort');
-  if(data && data.length){
-    const cats={};
-    data.forEach(r=>{ (cats[r.category_en]=cats[r.category_en]||{ar:r.category_ar,items:{}});
-      const it=cats[r.category_en].items[r.item_en]=cats[r.category_en].items[r.item_en]||{ar:r.item_ar,em:r.emoji||'🍽️',vars:[]};
-      it.vars.push([r.variant_en,r.variant_ar,Number(r.price)]); });
-    MENU = Object.entries(cats).map(([en,c])=>[en,c.ar,
-      Object.entries(c.items).map(([ien,i])=>[ien,i.ar,i.em,i.vars])]);
-  }
+  const {data,error} = await sb.from('menu_items').select('*').order('sort').order('id');
+  if(error || !data.length) return;
+  const cats={};
+  data.filter(r=>r.available!==false).forEach(r=>{
+    const c=cats[r.category_en]=cats[r.category_en]||{ar:r.category_ar,items:{}};
+    const it=c.items[r.item_en]=c.items[r.item_en]||{ar:r.item_ar,em:r.emoji||'🍽️',vars:[]};
+    it.vars.push([r.variant_en,r.variant_ar,Number(r.price)]); });
+  MENU = Object.entries(cats).map(([en,c])=>[en,c.ar,
+    Object.entries(c.items).map(([ien,i])=>[ien,i.ar,i.em,i.vars])]);
+  if(!MENU.length) MENU=[['Menu','القائمة',[]]];
+}
+// pick up dashboard changes; unavailable items leave the cart
+async function refreshMenu(){
+  if(document.querySelector('.modal.open')) return false;
+  const name=MENU[curCat]&&MENU[curCat][0], before=cart.length;
+  await loadSettings(); await loadMenuFromDb();
+  curCat=Math.max(0,MENU.findIndex(c=>c[0]===name));
+  const live={};
+  MENU.forEach(c=>c[2].forEach(it=>it[3].forEach(v=>live[it[0]+'|'+v[0]]=v[2])));
+  cart=cart.filter(c=>c.key in live); cart.forEach(c=>c.price=live[c.key]);
+  $('closedMsg').style.display=settings.online_on?'none':'block';
+  $('menuWrap').style.display=settings.online_on?'block':'none';
+  renderCats(); renderItems(); renderCartBar();
+  return cart.length!==before;
 }
 async function loadOrders(){
   if(sb){ const {data}=await sb.from('orders').select('*').order('id',{ascending:false}).limit(200);
@@ -271,6 +286,12 @@ async function submitOrder(){
   const name=$('cName').value.trim(), phone=$('cPhone').value.trim();
   if(!name||!phone){ alert('الاسم ورقم الجوال مطلوب | Name and mobile required'); return; }
   if(!settings.online_on){ alert('الطلبات متوقفة | Ordering closed'); return; }
+  const total0=cartTotal();
+  const {data:rows}=await sb.from('menu_items').select('item_en,variant_en,price,available');
+  if(rows&&rows.length){ const live={}; rows.forEach(r=>{ if(r.available) live[r.item_en+'|'+r.variant_en]=Number(r.price); });
+    cart=cart.filter(c=>c.key in live); cart.forEach(c=>c.price=live[c.key]);
+    if(cartTotal()!==total0){ renderCartBar(); renderCheckout(); alert('ചില ഐറ്റങ്ങൾ / വില മാറി. വീണ്ടും പരിശോധിക്കുക | بعض الأصناف تغيرت | Menu changed, please check your cart'); return; } }
+  if(!cart.length) return;
   localStorage.setItem('fl_customer',JSON.stringify({name,phone,address:$('cAddr').value}));
   const sub=cartTotal(), fee=$('cType').value==='delivery'?DELIVERY_FEE:0;
   const order={customer_name:name,customer_phone:phone,type:$('cType').value,
@@ -432,6 +453,7 @@ function printInvoice(o){
   } else {
     if(!settings.online_on){ $('closedMsg').style.display='block'; $('menuWrap').style.display='none'; }
     renderCats(); renderItems();
+    setInterval(refreshMenu,30000);
   }
 })();
 </script>
