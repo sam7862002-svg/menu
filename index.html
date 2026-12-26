@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<!--
+====================================================================
+ Fast Line Fast Food - Online Ordering (single HTML file)
+ مطاعم الخط السريع للوجبات السريعة
+
+ HOW TO USE
+ 1. Create Supabase tables using the SQL in README.md
+ 2. Fill SUPABASE_URL + SUPABASE_ANON_KEY in CONFIG below
+ 3. Host this one file anywhere (or open it directly for demo mode)
+
+ SECTIONS IN THIS FILE
+  - CONFIG ......... Supabase keys, PIN, shop WhatsApp, prices settings
+  - MENU DATA ...... edit items/prices here (or use menu_items table)
+  - SUPABASE ....... database layer (falls back to localStorage demo)
+  - CUSTOMER ....... ordering page
+  - STAFF .......... dashboard (open with #staff at end of URL)
+  - PRINT .......... invoice print - REPLACE with your printer logic
+
+ Supabase tables needed: orders, settings, menu_items (SQL in README)
+====================================================================
+-->
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مطاعم الخط السريع | Fast Line Fast Food - Order Online</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<style>
+*{box-sizing:border-box;font-family:system-ui,Arial,sans-serif}
+body{margin:0;background:#f6f6f6;color:#222}
+header{background:#14532d;color:#fff;padding:12px;text-align:center}
+header h1{margin:0;font-size:20px} header p{margin:4px 0 0;font-size:13px;opacity:.9}
+.tabs{display:flex;gap:8px;padding:10px;position:sticky;top:0;background:#fff;z-index:5;overflow-x:auto}
+.tabs button{border:0;border-radius:20px;padding:8px 16px;background:#e5e7eb;cursor:pointer;white-space:nowrap;font-weight:600}
+.tabs button.on{background:#ea580c;color:#fff}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:10px;max-width:900px;margin:auto}
+@media(min-width:700px){.grid{grid-template-columns:repeat(4,1fr)}}
+.card{background:#fff;border-radius:12px;padding:12px 6px;text-align:center;cursor:pointer;box-shadow:0 1px 4px #0002}
+.card .em{font-size:38px}.card b{display:block;font-size:14px;margin-top:6px}.card span{font-size:12px;color:#555}
+.card .pr{color:#14532d;font-weight:700;font-size:13px}
+#cartBar{position:fixed;bottom:0;left:0;right:0;background:#14532d;color:#fff;padding:14px;text-align:center;font-weight:700;cursor:pointer;display:none;z-index:9}
+.modal{display:none;position:fixed;inset:0;background:#0008;z-index:20;align-items:flex-end;justify-content:center}
+.modal.open{display:flex}
+.sheet{background:#fff;width:100%;max-width:560px;max-height:90vh;overflow:auto;border-radius:16px 16px 0 0;padding:16px}
+.row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #eee}
+.qty button{width:32px;height:32px;border-radius:50%;border:1px solid #ccc;background:#fff;font-size:18px;cursor:pointer}
+.btn{background:#ea580c;color:#fff;border:0;border-radius:10px;padding:13px;width:100%;font-size:16px;font-weight:700;cursor:pointer;margin-top:12px}
+.btn.green{background:#16a34a}.btn.grey{background:#6b7280}.btn.small{width:auto;padding:8px 14px;font-size:14px;margin:4px 2px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #ccc;border-radius:8px;margin:6px 0;font-size:15px}
+label{font-size:13px;font-weight:600}
+#demoBar{background:#fef3c7;text-align:center;padding:8px;font-size:13px;display:none}
+.closed{text-align:center;padding:40px 16px;font-size:18px}
+/* STAFF */
+#staff{display:none;max-width:1100px;margin:auto;padding:10px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#14532d;color:#fff;padding:10px;border-radius:12px}
+.bar .sp{flex:1}
+.orders{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;margin-top:10px}
+.ocard{background:#fff;border-radius:12px;padding:12px;cursor:pointer;box-shadow:0 1px 4px #0002}
+.ocard b{font-size:17px}.badge{background:#ea580c;color:#fff;border-radius:12px;padding:2px 10px;font-size:12px}
+.pinpad{display:grid;grid-template-columns:repeat(3,80px);gap:10px;justify-content:center;margin:20px}
+.pinpad button{height:60px;font-size:22px;border-radius:12px;border:1px solid #ccc;background:#fff;cursor:pointer}
+/* ===== PRINT (invoice only, 58mm default / 80mm) ===== */
+#printArea{display:none}
+@media print{
+  body>*{display:none!important}
+  #printArea{display:block!important;width:58mm;margin:0 auto;font-size:12px;color:#000}
+  #printArea.w80{width:80mm}
+  #printArea h2{text-align:center;margin:2px 0;font-size:15px}
+  #printArea .c{text-align:center}
+  #printArea table{width:100%;border-collapse:collapse}
+  #printArea td{padding:2px 0;vertical-align:top}
+  @page{margin:2mm}
+}
+</style>
+</head>
+<body>
+
+<!-- ==================== CUSTOMER PAGE ==================== -->
+<div id="customer">
+  <header>
+    <h1>مطاعم الخط السريع للوجبات السريعة</h1>
+    <p>Fast Line Fast Food · حي أبرق الرغامة، جدة · 0507807891 · Open 24 hours</p>
+  </header>
+  <div id="demoBar">⚠️ DEMO MODE - Supabase not configured, orders saved on this device only. / وضع تجريبي</div>
+  <div id="closedMsg" class="closed" style="display:none">🔴 الطلبات متوقفة حالياً<br>Online ordering is currently closed</div>
+  <div id="menuWrap">
+    <div class="tabs" id="catTabs"></div>
+    <div class="grid" id="itemGrid"></div>
+    <div style="height:80px"></div>
+  </div>
+  <div id="cartBar" onclick="openCheckout()"></div>
+</div>
+
+<!-- Item popup: multi-size quantities -->
+<div class="modal" id="itemModal"><div class="sheet" id="itemSheet"></div></div>
+
+<!-- Checkout popup -->
+<div class="modal" id="checkoutModal"><div class="sheet">
+  <h3>إتمام الطلب | Checkout</h3>
+  <div id="cartLines"></div>
+  <label>الاسم | Name</label><input id="cName">
+  <label>رقم الجوال (واتساب) | Mobile (WhatsApp)</label><input id="cPhone" inputmode="tel">
+  <label>النوع | Type</label>
+  <select id="cType" onchange="renderCheckout()"><option value="pickup">استلام | Pickup</option><option value="delivery">توصيل | Delivery</option></select>
+  <div id="addrWrap" style="display:none"><label>العنوان | Address</label><input id="cAddr"></div>
+  <label>ملاحظات | Notes</label><input id="cNotes">
+  <div id="totals" style="font-weight:700;margin-top:8px"></div>
+  <button class="btn green" onclick="submitOrder()">إرسال الطلب + واتساب | Send order + WhatsApp</button>
+  <button class="btn grey" onclick="closeModal('checkoutModal')">إغلاق | Close</button>
+  <div id="orderDone" style="text-align:center;font-weight:700;margin-top:10px"></div>
+</div></div>
+
+<!-- ==================== STAFF DASHBOARD (#staff) ==================== -->
+<div id="staff">
+  <div id="pinScreen" style="text-align:center;padding-top:30px">
+    <h2>🔐 Staff Dashboard</h2>
+    <div id="pinDots" style="font-size:26px;letter-spacing:8px">○○○○○○</div>
+    <div class="pinpad" id="pinPad"></div>
+  </div>
+  <div id="dash" style="display:none">
+    <div class="bar">
+      <b>Fast Line Orders</b><span id="todayTotal"></span><span class="sp"></span>
+      <button class="btn small green" id="onlineBtn" onclick="toggleOnline()"></button>
+      <button class="btn small grey" onclick="showTab('orders')">Orders</button>
+      <button class="btn small grey" onclick="showTab('history')">History</button>
+      <button class="btn small grey" onclick="showTab('items')">Items</button>
+      <button class="btn small grey" onclick="lockStaff()">🔒 Lock</button>
+    </div>
+    <div id="tab-orders" class="orders"></div>
+    <div id="tab-history" class="orders" style="display:none"></div>
+    <div id="tab-items" style="display:none;background:#fff;border-radius:12px;padding:14px;margin-top:10px"></div>
+  </div>
+</div>
+
+<!-- Order detail popup -->
+<div class="modal" id="detailModal"><div class="sheet" id="detailSheet"></div></div>
+
+<div id="printArea"></div>
+
+<script>
+/* ==================== CONFIG ==================== */
+const SUPABASE_URL = "https://qkjcviszzdptssvpguwc.supabase.co";        // <-- paste your Supabase project URL
+const SUPABASE_ANON_KEY = "sb_publishable_J0Z4b7NoP3VuDKdbC0WeIg_OQAlpnLQ";   // <-- paste your Supabase anon key
+const SHOP_WHATSAPP = "966507807891";
+const DELIVERY_FEE = 5;         // SAR
+const VAT_RATE = 0.15;          // prices include VAT
+const PAPER_MM = 58;            // 58 or 80
+
+/* ==================== MENU DATA ====================
+   Edit items/prices here. Format per category:
+   [nameEn, nameAr, [ [itemEn, itemAr, emoji, [[variantEn, variantAr, priceSAR],...]], ... ]]
+   If menu_items table has rows in Supabase, those are used instead. */
+let MENU = [["Shawarma", "شاورما", [["Sandwich", "ساندويتش", "🌯", [["Chicken Sandwich", "ساندويتش دجاج", 7], ["Meat Sandwich", "ساندويتش لحم", 8], ["Chicken Saroukh", "صاروخ دجاج", 10], ["Meat Saroukh", "صاروخ لحم", 11]]], ["Sahan Arabi", "صحن عربي", "🍽️", [["Chicken Small", "دجاج صغير", 13], ["Chicken Big", "دجاج كبير", 22], ["Meat Small", "لحم صغير", 14], ["Meat Big", "لحم كبير", 24]]], ["Plate", "صحن", "🍽️", [["Chicken Small", "دجاج صغير", 20], ["Chicken Medium", "دجاج وسط", 27], ["Chicken Big", "دجاج كبير", 35], ["Meat Small", "لحم صغير", 25], ["Meat Medium", "لحم وسط", 33], ["Meat Big", "لحم كبير", 40]]], ["Add-ons", "إضافات", "➕", [["Cheese", "جبنة", 1], ["Bread", "خبز", 1], ["Tahina", "طحينة", 1]]]]], ["Fresh Juice", "عصائر طازجة", [["Mango", "مانجو", "🥭", [["Small", "صغير", 4], ["Medium", "وسط", 6], ["Big", "كبير", 8], ["Gallon", "جالون", 18.5]]], ["Tang", "تانج", "🍊", [["Small", "صغير", 4], ["Medium", "وسط", 6], ["Big", "كبير", 8], ["Gallon", "جالون", 18.5]]], ["Mango with Milk", "مانجو بالحليب", "🥭", [["Medium", "وسط", 6], ["Big", "كبير", 8], ["Gallon", "جالون", 18.5]]], ["Cocktail", "كوكتيل", "🍹", [["Small", "صغير", 4], ["Medium", "وسط", 6], ["Big", "كبير", 8], ["Gallon", "جالون", 18.5]]], ["Guava", "جوافة", "🍐", [["Small", "صغير", 4], ["Medium", "وسط", 6], ["Big", "كبير", 8], ["Gallon", "جالون", 18.5]]], ["Strawberry", "فراولة", "🍓", [["Small", "صغير", 4], ["Medium", "وسط", 6], ["Big", "كبير", 8], ["Gallon", "جالون", 18.5]]], ["Shamam", "شمام", "🍈", [["Medium", "وسط", 6], ["Big", "كبير", 8], ["Gallon", "جالون", 18.5]]], ["Banana with Milk", "موز بالحليب", "🍌", [["Medium", "وسط", 6], ["Big", "كبير", 8], ["Gallon", "جالون", 18.5]]], ["Pomegranate", "رمان", "🍎", [["Small", "صغير", 4], ["Medium", "وسط", 6], ["Big", "كبير", 8], ["Gallon", "جالون", 18.5]]], ["Berry", "توت", "🫐", [["Small", "صغير", 4], ["Medium", "وسط", 6], ["Big", "كبير", 8], ["Gallon", "جالون", 18.5]]], ["Lemon", "ليمون", "🍋", [["Small", "صغير", 4], ["Medium", "وسط", 6], ["Big", "كبير", 8], ["Gallon", "جالون", 18.5]]], ["Tabaqat", "طبقات", "🍹", [["Medium", "وسط", 6], ["Big", "كبير", 8], ["Gallon", "جالون", 18.5]]], ["Habhab", "حبحب", "🍉", [["Medium", "وسط", 6], ["Big", "كبير", 8], ["Gallon", "جالون", 18.5]]], ["Juice G", "عصير جي", "🧃", [["Medium", "وسط", 6], ["Big", "كبير", 8], ["Gallon", "جالون", 18.5]]], ["Pineapple", "أناناس", "🍍", [["Medium", "وسط", 7], ["Big", "كبير", 9], ["Gallon", "جالون", 25]]], ["Grape", "عنب", "🍇", [["Medium", "وسط", 7], ["Big", "كبير", 9], ["Gallon", "جالون", 25]]], ["Orange", "برتقال", "🍊", [["Medium", "وسط", 7], ["Big", "كبير", 9], ["Gallon", "جالون", 25]]], ["Apple", "تفاح", "🍎", [["Medium", "وسط", 7], ["Big", "كبير", 9], ["Gallon", "جالون", 25]]], ["Avocado", "أفوكادو", "🥑", [["Medium", "وسط", 7], ["Big", "كبير", 9], ["Gallon", "جالون", 25]]], ["Carrot", "جزر", "🥕", [["Medium", "وسط", 7], ["Big", "كبير", 9], ["Gallon", "جالون", 25]]], ["Carrot Orange", "جزر برتقال", "🥕", [["Medium", "وسط", 7], ["Big", "كبير", 9], ["Gallon", "جالون", 25]]], ["Shaqaf", "شقف", "🍹", [["Medium", "وسط", 8]]], ["Special", "سبيشال", "⭐", [["Big", "كبير", 10]]]]], ["Broast", "بروست", [["Broast", "بروست", "🍗", [["Normal Half", "عادي نص", 18], ["Normal Full", "عادي كامل", 36], ["Spicy Half", "حراق نص", 18], ["Spicy Full", "حراق كامل", 36]]], ["Musahhab", "مسحب", "🍗", [["Normal", "عادي", 18], ["Spicy", "حراق", 18], ["Sandwich Normal", "ساندويتش عادي", 7], ["Sandwich Spicy", "ساندويتش حراق", 7]]], ["Potato Plate", "بطاطس صحن", "🍟", [["Small", "صغير", 5], ["Big", "كبير", 7]]], ["Burger", "برجر", "🍔", [["Chicken Burger", "برجر دجاج", 7], ["Meat Burger", "برجر لحم", 7], ["Zinger", "زنجر", 7]]], ["Add-ons", "إضافات", "➕", [["Garlic", "ثوم", 1], ["Cheese", "جبنة", 1]]]]], ["Grills", "مشويات", [["Sandwich", "ساندويتش", "🥙", [["Chicken Kebab", "كباب دجاج", 10], ["Meat Kebab", "كباب لحم", 10], ["Chicken Awsal", "أوصال دجاج", 10], ["Meat Awsal", "أوصال لحم", 10]]], ["Chicken Kebab", "كباب دجاج", "🍢", [["Plate Small", "صحن صغير", 22], ["Plate Medium", "صحن وسط", 44], ["Plate Big", "صحن كبير", 85]]], ["Meat Kebab", "كباب لحم", "🍢", [["Plate Small", "صحن صغير", 22], ["Plate Medium", "صحن وسط", 44], ["Plate Big", "صحن كبير", 85]]], ["Chicken Awsal Plate", "صحن أوصال دجاج", "🍢", [["Small", "صغير", 22], ["Medium", "وسط", 44], ["Big", "كبير", 85]]], ["Meat Awsal", "أوصال لحم", "🍢", [["Small", "صغير", 25], ["Medium", "وسط", 50], ["Big", "كبير", 98]]], ["Charcoal Chicken", "دجاج الفحم", "🍗", [["Half", "نص", 15], ["Full", "كامل", 30]]], ["Muqabbilat", "مقبلات", "🥗", [["Muqabbilat", "مقبلات", 6]]], ["Hummus", "حمص", "🥣", [["Hummus", "حمص", 6]]], ["Mutabbal", "متبل", "🥣", [["Mutabbal", "متبل", 6]]], ["Russian Salad", "سلطة روسي", "🥗", [["Russian Salad", "سلطة روسي", 6]]], ["Vine Leaves", "ورق عنب", "🍃", [["Vine Leaves", "ورق عنب", 6]]], ["Rice", "رز", "🍚", [["Rice", "رز", 7]]], ["Green Salad", "سلطة خضار", "🥗", [["Green Salad", "سلطة خضار", 3]]], ["Seekh", "سيخ", "🍢", [["Seekh", "سيخ", 8]]], ["Chicken Burger", "برجر دجاج", "🍔", [["Chicken Burger", "برجر دجاج", 7]]], ["Meat Burger", "برجر لحم", "🍔", [["Meat Burger", "برجر لحم", 7]]], ["Add-ons", "إضافات", "➕", [["Cheese", "جبنة", 1], ["Hummus", "حمص", 1]]]]], ["Breakfast", "فطور", []]];
+
+/* ==================== SUPABASE / STORAGE LAYER ==================== */
+const sb = (SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase)
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+const DEMO = !sb;
+let settings = { online_on:true };
+let orders = [];
+
+async function loadSettings(){
+  if(sb){ const {data}=await sb.from('settings').select('*').eq('id',1).single();
+    if(data) settings=data; }
+  else settings = JSON.parse(localStorage.getItem('fl_settings')||'{"online_on":true}');
+}
+async function saveSettings(){
+  if(sb) await sb.from('settings').upsert({id:1,...settings});
+  else localStorage.setItem('fl_settings',JSON.stringify(settings));
+}
+async function loadMenuFromDb(){
+  if(!sb) return;
+  const {data} = await sb.from('menu_items').select('*').order('sort');
+  if(data && data.length){
+    const cats={};
+    data.forEach(r=>{ (cats[r.category_en]=cats[r.category_en]||{ar:r.category_ar,items:{}});
+      const it=cats[r.category_en].items[r.item_en]=cats[r.category_en].items[r.item_en]||{ar:r.item_ar,em:r.emoji||'🍽️',vars:[]};
+      it.vars.push([r.variant_en,r.variant_ar,Number(r.price)]); });
+    MENU = Object.entries(cats).map(([en,c])=>[en,c.ar,
+      Object.entries(c.items).map(([ien,i])=>[ien,i.ar,i.em,i.vars])]);
+  }
+}
+async function loadOrders(){
+  if(sb){ const {data}=await sb.from('orders').select('*').order('id',{ascending:false}).limit(200);
+    orders=data||[]; }
+  else orders = JSON.parse(localStorage.getItem('fl_orders')||'[]');
+}
+async function insertOrder(o){
+  if(sb){ const {data,error}=await sb.rpc('place_order',{o});
+    if(error) throw error; return {...o,id:data}; }
+  o.id = Date.now()%100000; orders.unshift(o);
+  localStorage.setItem('fl_orders',JSON.stringify(orders)); return o;
+}
+async function updateOrder(id,patch){
+  if(sb) await sb.from('orders').update(patch).eq('id',id);
+  const o=orders.find(x=>x.id==id); if(o) Object.assign(o,patch);
+  if(!sb) localStorage.setItem('fl_orders',JSON.stringify(orders));
+}
+
+/* ==================== CUSTOMER ==================== */
+let curCat=0, cart=[]; // cart: {nameEn,nameAr,price,qty,catEn}
+const $=id=>document.getElementById(id);
+const money=n=>'SAR '+Number(n).toFixed(2).replace(/\.00$/,'');
+
+function renderCats(){
+  $('catTabs').innerHTML = MENU.map((c,i)=>
+    `<button class="${i===curCat?'on':''}" onclick="curCat=${i};renderCats();renderItems()">${c[1]}<br><small>${c[0]}</small></button>`).join('');
+}
+function renderItems(){
+  const items=MENU[curCat][2];
+  $('itemGrid').innerHTML = items.length ? items.map((it,i)=>{
+    const min=Math.min(...it[3].map(v=>v[2]));
+    return `<div class="card" onclick="openItem(${i})"><div class="em">${it[2]}</div>
+      <b>${it[1]}</b><span>${it[0]}</span><div class="pr">${money(min)}+</div></div>`;
+  }).join('') : '<p style="grid-column:1/-1;text-align:center">قريباً | Coming soon</p>';
+}
+let popupQty=[];
+function openItem(i){
+  const it=MENU[curCat][2][i]; popupQty=it[3].map(()=>0);
+  $('itemSheet').innerHTML=`<h3>${it[2]} ${it[1]} | ${it[0]}</h3>`+
+    it[3].map((v,j)=>`<div class="row"><div><b>${v[1]}</b><br><small>${v[0]}</small></div>
+      <div>${money(v[2])}</div>
+      <div class="qty"><button onclick="chgQty(${i},${j},-1)">−</button>
+      <b id="q${j}">0</b><button onclick="chgQty(${i},${j},1)">+</button></div></div>`).join('')+
+    `<button class="btn" id="addBtn" onclick="addToCart(${i})">أضف للسلة | Add to cart</button>
+     <button class="btn grey" onclick="closeModal('itemModal')">إغلاق | Close</button>`;
+  $('itemModal').classList.add('open');
+}
+function chgQty(i,j,d){
+  popupQty[j]=Math.max(0,popupQty[j]+d); $('q'+j).textContent=popupQty[j];
+  const it=MENU[curCat][2][i];
+  const n=popupQty.reduce((a,b)=>a+b,0), t=popupQty.reduce((a,q,k)=>a+q*it[3][k][2],0);
+  $('addBtn').textContent=`أضف للسلة | Add ${n} item(s) = ${money(t)}`;
+}
+function addToCart(i){
+  const it=MENU[curCat][2][i];
+  it[3].forEach((v,j)=>{ if(popupQty[j]>0){
+    const key=it[0]+'|'+v[0];
+    const ex=cart.find(c=>c.key===key);
+    if(ex) ex.qty+=popupQty[j];
+    else cart.push({key,catEn:MENU[curCat][0],nameEn:it[0]+' - '+v[0],nameAr:it[1]+' - '+v[1],price:v[2],qty:popupQty[j]});
+  }});
+  closeModal('itemModal'); renderCartBar();
+}
+function cartTotal(){ return cart.reduce((a,c)=>a+c.price*c.qty,0); }
+function renderCartBar(){
+  const n=cart.reduce((a,c)=>a+c.qty,0);
+  $('cartBar').style.display=n?'block':'none';
+  $('cartBar').textContent=`🛒 ${n} item(s) · ${money(cartTotal())} — إتمام الطلب | Checkout`;
+}
+function openCheckout(){
+  const saved=JSON.parse(localStorage.getItem('fl_customer')||'{}');
+  $('cName').value=saved.name||''; $('cPhone').value=saved.phone||'';
+  $('cAddr').value=saved.address||''; $('orderDone').textContent='';
+  renderCheckout(); $('checkoutModal').classList.add('open');
+}
+function renderCheckout(){
+  $('addrWrap').style.display=$('cType').value==='delivery'?'block':'none';
+  $('cartLines').innerHTML=cart.map((c,i)=>`<div class="row"><div>${c.nameAr}<br><small>${c.nameEn}</small></div>
+    <div class="qty"><button onclick="cartQty(${i},-1)">−</button> <b>${c.qty}</b>
+    <button onclick="cartQty(${i},1)">+</button></div><div>${money(c.price*c.qty)}</div></div>`).join('');
+  const sub=cartTotal(), fee=$('cType').value==='delivery'?DELIVERY_FEE:0;
+  const vat=(sub+fee)*VAT_RATE/(1+VAT_RATE);
+  $('totals').innerHTML=`المجموع | Total: ${money(sub+fee)}<br><small>شامل الضريبة | incl. VAT ${money(vat)}${fee?' · توصيل | Delivery '+money(fee):''}</small>`;
+}
+function cartQty(i,d){ cart[i].qty+=d; if(cart[i].qty<=0)cart.splice(i,1);
+  renderCheckout(); renderCartBar(); if(!cart.length)closeModal('checkoutModal'); }
+
+async function submitOrder(){
+  const name=$('cName').value.trim(), phone=$('cPhone').value.trim();
+  if(!name||!phone){ alert('الاسم ورقم الجوال مطلوب | Name and mobile required'); return; }
+  if(!settings.online_on){ alert('الطلبات متوقفة | Ordering closed'); return; }
+  localStorage.setItem('fl_customer',JSON.stringify({name,phone,address:$('cAddr').value}));
+  const sub=cartTotal(), fee=$('cType').value==='delivery'?DELIVERY_FEE:0;
+  const order={customer_name:name,customer_phone:phone,type:$('cType').value,
+    address:$('cAddr').value,notes:$('cNotes').value,items:cart,
+    subtotal:sub,delivery_fee:fee,total:sub+fee,status:'new',
+    created_at:new Date().toISOString()};
+  try{
+    const saved=await insertOrder(order);
+    $('orderDone').textContent='✅ تم استلام طلبك رقم #'+saved.id+' | Order received #'+saved.id;
+    // One button: order saved + WhatsApp to shop opens with details
+    const lines=cart.map(c=>`${c.qty}× ${c.nameEn} - ${money(c.price*c.qty)}`).join('\n');
+    const msg=`طلب جديد #${saved.id}\n${name} - ${phone}\n${order.type}\n${lines}\nTotal: ${money(order.total)}`;
+    const url='https://wa.me/'+SHOP_WHATSAPP+'?text='+encodeURIComponent(msg);
+    if(!window.open(url,'_blank')) location.href=url;
+    cart=[]; renderCartBar();
+  }catch(e){ alert('Error: '+e.message); }
+}
+function closeModal(id){ $(id).classList.remove('open'); }
+
+/* ==================== STAFF DASHBOARD ==================== */
+let pinEntry='', staffTab='orders', lastCount=0;
+function buildPinPad(){
+  $('pinPad').innerHTML=[1,2,3,4,5,6,7,8,9,'',0,'⌫'].map(n=>
+    n===''?'<span></span>':`<button onclick="pinKey('${n}')">${n}</button>`).join('');
+}
+function pinKey(n){
+  if(n==='⌫') pinEntry=pinEntry.slice(0,-1); else if(pinEntry.length<6) pinEntry+=n;
+  $('pinDots').textContent='●'.repeat(pinEntry.length)+'○'.repeat(6-pinEntry.length);
+  if(pinEntry.length===6){
+    if(pinEntry===STAFF_PIN){ localStorage.setItem('fl_staff','1'); openDash(); }
+    else { alert('Wrong PIN'); pinEntry=''; pinKey(''); }
+  }
+}
+function lockStaff(){ localStorage.removeItem('fl_staff'); location.reload(); }
+async function openDash(){
+  $('pinScreen').style.display='none'; $('dash').style.display='block';
+  await loadOrders(); renderDash();
+  setInterval(async()=>{ await loadSettings(); await loadOrders(); renderDash(); },5000);
+  if(sb) sb.channel('orders').on('postgres_changes',
+    {event:'*',schema:'public',table:'orders'},async()=>{await loadOrders();renderDash();}).subscribe();
+}
+function showTab(t){ staffTab=t;
+  ['orders','history','items'].forEach(x=>$('tab-'+x).style.display=x===t?(x==='items'?'block':'grid'):'none');
+  if(t==='items') renderItemsEditor(); renderDash();
+}
+function orderCard(o){
+  const items=(o.items||[]).map(i=>`${i.qty}× ${i.nameEn}`).join(' · ');
+  return `<div class="ocard" onclick="openDetail(${o.id})">
+    <b>#${o.id}</b> <span class="badge">${o.status}</span>
+    <div>${o.customer_name} · ${o.customer_phone}</div>
+    <small>${o.type} · ${new Date(o.created_at).toLocaleTimeString()}</small>
+    <div style="font-size:13px">${items}</div>
+    <b>${money(o.total)}</b></div>`;
+}
+function renderDash(){
+  if($('dash').style.display==='none') return;
+  $('onlineBtn').textContent=settings.online_on?'Online ON':'Online OFF';
+  $('onlineBtn').className='btn small '+(settings.online_on?'green':'grey');
+  const active=orders.filter(o=>!['completed','rejected'].includes(o.status));
+  const hist=orders.filter(o=>['completed','rejected'].includes(o.status));
+  $('tab-orders').innerHTML=active.length?active.map(orderCard).join(''):'<p>No orders</p>';
+  $('tab-history').innerHTML=hist.length?hist.map(orderCard).join(''):'<p>No history</p>';
+  const today=new Date().toDateString();
+  const tot=orders.filter(o=>new Date(o.created_at).toDateString()===today&&o.status!=='rejected')
+    .reduce((a,o)=>a+Number(o.total),0);
+  $('todayTotal').textContent='Today: '+money(tot);
+  // Sound alert on new order
+  const newCount=orders.filter(o=>o.status==='new').length;
+  if(newCount>lastCount && lastCount>=0){ try{ new AudioContext().resume();
+    const ctx=new AudioContext(),osc=ctx.createOscillator();
+    osc.frequency.value=880; osc.connect(ctx.destination); osc.start(); osc.stop(ctx.currentTime+0.6);}catch(e){} }
+  lastCount=newCount;
+}
+async function toggleOnline(){ settings.online_on=!settings.online_on; await saveSettings(); renderDash(); }
+
+function openDetail(id){
+  const o=orders.find(x=>x.id==id); if(!o)return;
+  $('detailSheet').innerHTML=`<h3>Order #${o.id} <span class="badge">${o.status}</span></h3>
+    <p>${o.customer_name} · ${o.customer_phone}<br>${o.type} ${o.address||''}<br>${o.notes||''}</p>`+
+    (o.items||[]).map(i=>`<div class="row"><div>${i.nameAr}<br><small>${i.nameEn}</small></div>
+      <div>×${i.qty}</div><div>${money(i.price*i.qty)}</div></div>`).join('')+
+    `<div class="row"><b>Total</b><b>${money(o.total)}</b></div>
+     <button class="btn green" onclick="acceptOrder(${o.id})">✅ Accept + Print invoice</button>
+     <button class="btn" onclick="printInvoice(orders.find(x=>x.id==${o.id}))">🖨️ Print invoice</button>
+     <button class="btn" onclick="completeOrder(${o.id})">✔️ Complete + WhatsApp customer</button>
+     <button class="btn grey" onclick="rejectOrder(${o.id})">Reject</button>
+     <button class="btn grey" onclick="closeModal('detailModal')">Close</button>`;
+  $('detailModal').classList.add('open');
+}
+async function acceptOrder(id){
+  await updateOrder(id,{status:'accepted'});
+  printInvoice(orders.find(x=>x.id==id));   // <-- PRINT on Accept
+  closeModal('detailModal'); renderDash();
+}
+async function completeOrder(id){
+  const o=orders.find(x=>x.id==id);
+  await updateOrder(id,{status:'completed'});   // moves to History
+  const msg=`طلبك رقم #${id} جاهز ✅\nYour order #${id} is ready. Total: ${money(o.total)}`;
+  window.open('https://wa.me/'+o.customer_phone.replace(/\D/g,'')+'?text='+encodeURIComponent(msg),'_blank');
+  closeModal('detailModal'); renderDash();
+}
+async function rejectOrder(id){ await updateOrder(id,{status:'rejected'});
+  closeModal('detailModal'); renderDash(); }
+
+/* Items editor (basic): edit price / add category / add item.
+   Saved to menu_items table if Supabase is on, else this device. */
+function renderItemsEditor(){
+  $('tab-items').innerHTML='<h3>Items & Categories</h3>'+
+    MENU.map((c,ci)=>`<h4>${c[1]} | ${c[0]}</h4>`+
+      c[2].map((it,ii)=>`<div class="row"><div>${it[2]} ${it[0]}</div>
+        <div>${it[3].map(v=>v[0]+' '+v[2]).join(' · ')}</div></div>`).join('')+
+      `<button class="btn small" onclick="addItem(${ci})">+ Add item</button>`).join('')+
+    `<hr><button class="btn small green" onclick="addCategory()">+ New category</button>
+     <p><small>To edit prices permanently, edit MENU DATA in this file or rows in the menu_items table.</small></p>`;
+}
+function addCategory(){
+  const en=prompt('Category English name'); if(!en)return;
+  const ar=prompt('Category Arabic name')||en;
+  MENU.push([en,ar,[]]); renderItemsEditor(); renderCats(); renderItems();
+}
+function addItem(ci){
+  const en=prompt('Item English name'); if(!en)return;
+  const ar=prompt('Item Arabic name')||en;
+  const price=parseFloat(prompt('Price SAR')||'0');
+  MENU[ci][2].push([en,ar,'🍽️',[[en,ar,price]]]);
+  renderItemsEditor(); renderItems();
+}
+
+/* ==================== PRINT ====================
+   Invoice-only print. REPLACE printInvoice() with your own
+   printer logic (e.g. local print server, ESC/POS, RawBT...).
+   Default: browser print, 58mm (set PAPER_MM=80 for 80mm). */
+function printInvoice(o){
+  if(!o) return;
+  const vat=Number(o.total)*VAT_RATE/(1+VAT_RATE);
+  $('printArea').className = PAPER_MM===80 ? 'w80' : '';
+  $('printArea').innerHTML=`
+    <h2>مطاعم الخط السريع</h2>
+    <div class="c">Fast Line Fast Food<br>حي أبرق الرغامة، جدة · 0507807891</div>
+    <hr><div>Order #${o.id} · ${o.type}<br>${o.customer_name} · ${o.customer_phone}<br>
+    ${new Date(o.created_at).toLocaleString()}</div><hr>
+    <table>${(o.items||[]).map(i=>`<tr><td>${i.nameAr}<br>${i.nameEn} ×${i.qty}</td>
+      <td style="text-align:left">${money(i.price*i.qty)}</td></tr>`).join('')}</table><hr>
+    ${Number(o.delivery_fee)?`<div>Delivery: ${money(o.delivery_fee)}</div>`:''}
+    <div><b>Total: ${money(o.total)}</b></div>
+    <div>Incl. VAT 15%: ${money(vat)}</div>
+    <div class="c">شكراً لزيارتكم | Thank you</div>`;
+  window.print();
+}
+
+/* ==================== INIT ==================== */
+(async function init(){
+  if(DEMO) $('demoBar').style.display='block';
+  await loadSettings(); await loadMenuFromDb();
+  if(false){
+    $('customer').style.display='none'; $('staff').style.display='block';
+    buildPinPad();
+    if(localStorage.getItem('fl_staff')==='1') openDash();
+  } else {
+    if(!settings.online_on){ $('closedMsg').style.display='block'; $('menuWrap').style.display='none'; }
+    renderCats(); renderItems();
+  }
+})();
+</script>
+</body>
+</html>
