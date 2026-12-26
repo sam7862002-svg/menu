@@ -81,6 +81,23 @@ label{font-size:13px;font-weight:600}
 .step{display:flex;justify-content:center;align-items:center;gap:14px}
 .step button{width:32px;height:32px;border-radius:50%;border:0;background:#ea580c;color:#fff;font-size:18px}
 .sfoot{position:sticky;bottom:0;background:#fff;padding:0 0 calc(10px + env(safe-area-inset-bottom))}
+/* size popup: centred card */
+#itemModal{align-items:center;padding:12px;background:#000a;backdrop-filter:blur(3px)}
+#itemSheet{border-radius:22px;max-width:420px;padding:0;background:#fff7ed;max-height:94vh;max-height:94dvh;box-shadow:0 12px 40px #0006}
+#itemSheet .shead{background:linear-gradient(135deg,#14532d,#16a34a);color:#fff;padding:14px 16px;z-index:2;direction:rtl}
+#itemSheet .shead b{font-size:18px}#itemSheet .shead button{background:#fff3;color:#fff;font-size:16px}
+#itemSheet .sizes{padding:12px;gap:10px}
+#itemSheet .size{background:#fff;border:2px solid #fed7aa;border-radius:16px;padding:10px 6px;user-select:none;transition:.12s}
+#itemSheet .size:active{transform:scale(.96)}
+#itemSheet .size:last-child:nth-child(odd){grid-column:1/-1}
+#itemSheet .size.sel{border-color:#ea580c;background:#ffedd5;box-shadow:0 4px 12px #ea580c44}
+#itemSheet .size>b{font-size:17px}#itemSheet .size span{font-size:17px;margin:4px}
+#itemSheet .step{direction:ltr}#itemSheet .step b{min-width:22px;font-size:18px}
+#itemSheet .step button{width:36px;height:36px;font-size:22px}
+#itemSheet .step button:first-child{background:#e5e7eb;color:#444}
+#itemSheet .sfoot{background:#fff7ed;padding:4px 12px 12px}
+#itemSheet .btn{margin:0;border-radius:14px;box-shadow:0 4px 12px #ea580c55}
+#itemSheet .btn:disabled{background:#d1d5db;box-shadow:none}
 </style>
 </head>
 <body>
@@ -245,11 +262,13 @@ function openItem(i){
   $('itemSheet').innerHTML=`<div class="shead"><b>${it[2]} ${it[1]}<br><small>${it[0]}</small></b><button onclick="closeModal('itemModal')">✕</button></div>
     <div class="sizes">`+it[3].map((v,j)=>`<div class="size" onclick="chgQty(${i},${j},1)"><b>${v[1]}</b><small>${v[0]}</small><span>${money(v[2])}</span>
       <div class="step" onclick="event.stopPropagation()"><button onclick="chgQty(${i},${j},-1)">−</button><b id="q${j}">0</b><button onclick="chgQty(${i},${j},1)">+</button></div></div>`).join('')+
-    `</div><div class="sfoot"><button class="btn" id="addBtn" onclick="addToCart(${i})">أضف للسلة | Add to cart</button></div>`;
+    `</div><div class="sfoot"><button class="btn" id="addBtn" disabled onclick="addToCart(${i})">أضف للسلة | Add to cart</button></div>`;
   $('itemModal').classList.add('open');
 }
 function chgQty(i,j,d){
   popupQty[j]=Math.max(0,popupQty[j]+d); $('q'+j).textContent=popupQty[j];
+  $('q'+j).closest('.size').classList.toggle('sel',popupQty[j]>0);
+  $('addBtn').disabled=!popupQty.some(q=>q>0);
   const it=MENU[curCat][2][i];
   const n=popupQty.reduce((a,b)=>a+b,0), t=popupQty.reduce((a,q,k)=>a+q*it[3][k][2],0);
   $('addBtn').textContent=`أضف للسلة | Add ${n} item(s) = ${money(t)}`;
