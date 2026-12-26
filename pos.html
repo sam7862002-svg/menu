@@ -82,7 +82,7 @@ async function refresh(){
     const b=(a,t,c)=>`<button class="big ${c||''}" data-a="${a}" data-id="${o.id}">${t}</button>`;
     return `<div class="o ${o.status}"><b>#${o.id} · ${o.type==='delivery'?'Delivery':'Pickup'}</b><br>${esc(o.customer_name)} · ${esc(o.customer_phone)}<br>${esc(o.address)} ${esc(o.notes)}
       ${o.items.map(i=>`<div>${esc(i.qty)} × ${esc(i.nameAr)} | ${esc(i.nameEn)}</div>`).join('')}<b>SAR ${esc(o.total)}</b>
-      <div>${new Date(o.created_at).toLocaleString('en-GB')} · ${o.status}</div>${o.status==='new'?b('confirm','✅ Confirm + Print','g')+b('reject','Reject'):b('print','🧾 Print again')+(tab==='live'?b('done','Done'):'')}</div>`;}).join('')||'<p>No orders</p>';
+      <div>${new Date(o.created_at).toLocaleString('en-GB')} · ${o.status}</div>${o.status==='new'?b('confirm','✅ Accept','g')+b('reject','Reject'):b('print','🧾 Print invoice')+(tab==='live'?b('done','Done'):'')}</div>`;}).join('')||'<p>No orders</p>';
 }
 function print(o){const e=pos.print(receipt(o,arOn())); if(e) alert(e);}
 document.addEventListener('click',async e=>{
@@ -95,7 +95,7 @@ document.addEventListener('click',async e=>{
     let q=sb.from('orders').update({status:{confirm:'accepted',reject:'rejected',done:'completed'}[a]}).eq('id',id);
     if(a!=='done') q=q.eq('status','new'); // already handled on the computer: don't print twice
     const {data,error}=await q.select();
-    if(error) alert(error.message); else if(a==='confirm'&&data.length) print(o);
+    if(error) alert(error.message); 
   }
   busy=false; await refresh();
 });
