@@ -2,7 +2,7 @@
 <style>body{font-family:sans-serif;margin:8px;background:#f3f4f6}input,button{font-size:17px;padding:12px;margin:4px 0;border-radius:10px;border:1px solid #ccc}input,.big{width:100%;box-sizing:border-box}
 .o{background:#fff;border-radius:12px;padding:10px;margin:8px 0}.new{border:3px solid #ea580c}.g{background:#16a34a;color:#fff;border:0;font-weight:700}</style></head><body>
 <div id="login"><h3>Fast Line POS</h3><input id="em" type="email" placeholder="Email"><input id="pw" type="password" placeholder="Password"><button class="big g" id="go">Login</button></div>
-<div id="main" hidden><b id="msg"></b><div><button data-t="live">Orders</button> <button data-t="history">History</button> <button id="ar"></button></div><div id="view"></div><p style="text-align:right;margin-top:60px"><button id="site" style="font-size:13px;color:#888">⚙️ Update link</button></p></div>
+<div id="main" hidden><b id="msg"></b><div><button data-t="live">Orders</button> <button data-t="history">History</button> <button id="ar"></button> <button id="onl">...</button></div><div id="view"></div><p style="text-align:right;margin-top:60px"><button id="site" style="font-size:13px;color:#888">⚙️ Update link</button></p></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script>
 // draws the invoice on a 384px (58mm) canvas so Arabic prints correctly
 function receipt(o,ar){
@@ -73,6 +73,8 @@ async function refresh(){
   $('msg').textContent=error?'⚠️ No connection':'🟢 Connected';
   if(error) return;
   orders=data;
+  const st=await sb.from('settings').select('online_on').eq('id',1).single();
+  if(st.data){ const on=st.data.online_on; $('onl').dataset.on=on?'1':''; $('onl').textContent=on?'🟢 Online ON':'🔴 Online OFF'; }
   let list=data;
   if(tab==='history'){
     const h=await sb.from('orders').select('*').in('status',['completed','rejected']).order('id',{ascending:false}).limit(200);
@@ -111,6 +113,12 @@ label();
 $('ar').onclick=()=>{localStorage.setItem('ar',arOn()?'0':'1');label();};
 $('site').onclick=()=>{if(prompt('Enter code to change the website link')!=='7890') return;
   const u=prompt('Website link of your order page',pos.getSite()); if(u&&u.trim()) pos.setSite(u);};
+$('onl').onclick=async()=>{
+  const on=!!$('onl').dataset.on;
+  if(on&&!confirm('Stop online orders?')) return;
+  const {error}=await sb.from('settings').update({online_on:!on}).eq('id',1);
+  error?alert(error.message):refresh();
+};
 $('go').onclick=async()=>{const {error}=await sb.auth.signInWithPassword({email:$('em').value.trim(),password:$('pw').value}); error?alert(error.message):start();};
 sb.auth.getSession().then(({data})=>{if(data.session) start();});
 </script></body></html>
