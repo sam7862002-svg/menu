@@ -84,7 +84,7 @@ async function refresh(){
     const b=(a,t,c)=>`<button class="big ${c||''}" data-a="${a}" data-id="${o.id}">${t}</button>`;
     return `<div class="o ${o.status}"><b>#${o.id} · ${o.type==='delivery'?'Delivery':'Pickup'}</b><br>${esc(o.customer_name)} · ${esc(o.customer_phone)}<br>${esc(o.address)} ${esc(o.notes)}
       ${o.items.map(i=>`<div>${esc(i.qty)} × ${esc(i.nameAr)} | ${esc(i.nameEn)}</div>`).join('')}<b>SAR ${esc(o.total)}</b>
-      <div>${new Date(o.created_at).toLocaleString('en-GB')} · ${o.status}</div>${o.status==='new'?b('confirm','✅ Accept','g')+b('reject','Reject'):b('print','🧾 Print invoice')+(tab==='live'?b('done','Done'):'')}</div>`;}).join('')||'<p>No orders</p>';
+      <div>${new Date(o.created_at).toLocaleString('en-GB')} · ${o.status}</div>${o.status==='new'?b('confirm','✅ Accept','g')+b('reject','Reject'):(tab==='live'&&o.status==='accepted'?b('ready','🔔 Ready','g'):'')+b('print','🧾 Print invoice')+(tab==='live'?b('done','Done'):'')}</div>`;}).join('')||'<p>No orders</p>';
 }
 function print(o){const e=pos.print(receipt(o,arOn())); if(e) alert(e);}
 document.addEventListener('click',async e=>{
@@ -94,8 +94,8 @@ document.addEventListener('click',async e=>{
   const o=[...orders,...old].find(x=>x.id==id); busy=true; e.target.disabled=true;
   if(a==='print') print(o);
   else if(a!=='reject'||confirm('Reject order #'+id+'?')){
-    let q=sb.from('orders').update({status:{confirm:'accepted',reject:'rejected',done:'completed'}[a]}).eq('id',id);
-    if(a!=='done') q=q.eq('status','new'); // already handled on the computer: don't print twice
+    let q=sb.from('orders').update({status:{confirm:'accepted',reject:'rejected',done:'completed',ready:'ready'}[a]}).eq('id',id);
+    if(a==='ready') q=q.eq('status','accepted'); else if(a!=='done') q=q.eq('status','new'); // already handled on the computer: don't print twice
     const {data,error}=await q.select();
     if(error) alert(error.message); 
   }
