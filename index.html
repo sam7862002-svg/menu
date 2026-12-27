@@ -98,6 +98,8 @@ label{font-size:13px;font-weight:600}
 #itemSheet .sfoot{background:#fff7ed;padding:4px 12px 12px}
 #itemSheet .btn{margin:0;border-radius:14px;box-shadow:0 4px 12px #ea580c55}
 #itemSheet .btn:disabled{background:#d1d5db;box-shadow:none}
+#itemGrid .poster{grid-column:1/-1;width:100%;max-width:440px;justify-self:center;padding:0 0 10px;overflow:hidden}
+.poster img{width:100%;display:block;margin-bottom:6px}
 </style>
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://sam7862002-svg.github.io/menu/">
@@ -212,10 +214,10 @@ async function loadMenuFromDb(){
   const cats={};
   data.filter(r=>r.available!==false).forEach(r=>{
     const c=cats[r.category_en]=cats[r.category_en]||{ar:r.category_ar,items:{}};
-    const it=c.items[r.item_en]=c.items[r.item_en]||{ar:r.item_ar,em:r.emoji||'🍽️',vars:[]};
+    const it=c.items[r.item_en]=c.items[r.item_en]||{ar:r.item_ar,em:r.emoji||'🍽️',img:r.image,vars:[]};
     it.vars.push([r.variant_en,r.variant_ar,Number(r.price)]); });
   MENU = Object.entries(cats).map(([en,c])=>[en,c.ar,
-    Object.entries(c.items).map(([ien,i])=>[ien,i.ar,i.em,i.vars])]);
+    Object.entries(c.items).map(([ien,i])=>[ien,i.ar,i.em,i.vars,i.img])]);
   if(!MENU.length) MENU=[['Menu','القائمة',[]]];
 }
 // pick up dashboard changes; unavailable items leave the cart
@@ -262,6 +264,7 @@ function renderItems(){
   const items=MENU[curCat][2];
   $('itemGrid').innerHTML = items.length ? items.map((it,i)=>{
     const min=Math.min(...it[3].map(v=>v[2]));
+    if(it[4]) return `<div class="card poster" onclick="openItem(${i})"><img src="${encodeURI(it[4])}" alt="" loading="lazy"><b>${it[1]}</b><span>${it[0]}</span><div class="pr">${money(min)} · أضف | Add ＋</div></div>`;
     return `<div class="card" onclick="openItem(${i})"><div class="em">${it[2]}</div>
       <b>${it[1]}</b><span>${it[0]}</span><div class="pr">${money(min)}+</div></div>`;
   }).join('') : '<p style="grid-column:1/-1;text-align:center">قريباً | Coming soon</p>';
