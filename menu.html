@@ -10,7 +10,7 @@ h2{background:#ea580c;color:#fff;margin:14px 8px 8px;padding:8px 14px;border-rad
 .bar{display:flex;gap:8px;padding:10px;justify-content:center}.bar a,.bar button{border:0;border-radius:24px;padding:11px 20px;font-weight:700;font-size:15px;background:#14532d;color:#fff;text-decoration:none}
 @media print{.bar{display:none}@page{size:A4;margin:8mm}.g{grid-template-columns:repeat(4,1fr)}.c img{max-height:60mm;object-fit:contain}}</style></head><body>
 <header><h1>مطاعم الخط السريع</h1><div>Fast Line Fast Food · 0507807891</div><div>حي أبرق الرغامة، جدة · مفتوح ٢٤ ساعة</div></header>
-<div class="bar"><a href="./">🛒 اطلب | Order</a><button onclick="print()">📄 PDF</button><button onclick="csv()">⬇️ Excel/CSV</button></div>
+<div class="bar"><a href="./">🛒 اطلب | Order</a><button onclick="print()">📄 PDF</button><button onclick="csv()">⬇️ Excel/CSV</button><button onclick="posCsv()">⬇️ POS CSV</button></div>
 <main id="m">...</main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
@@ -20,12 +20,28 @@ const e=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 async function csv(){
   const {data,error}=await sb.from('menu_items').select('*').order('sort').order('id');
   if(error) return alert(error.message);
-  const head=['Category EN','Category AR','Item EN','Item AR','Size EN','Size AR','Price SAR','Available','Image URL'];
-  const rows=data.map(r=>[r.category_en,r.category_ar,r.item_en,r.item_ar,r.variant_en,r.variant_ar,r.price,r.available?'Yes':'No',r.image||'']);
+  const head=['Category EN','Category AR','Item EN','Item AR','Size EN','Size AR','Price SAR','Available','Image URL','Emoji'];
+  const rows=data.map(r=>[r.category_en,r.category_ar,r.item_en,r.item_ar,r.variant_en,r.variant_ar,r.price,r.available?'Yes':'No',r.image||'',r.emoji||'']);
   const text='\ufeff'+[head,...rows].map(l=>l.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([text],{type:'text/csv;charset=utf-8'}));
   a.download='fastline-menu.csv'; document.body.append(a); a.click(); a.remove();
+}
+// same columns as the shop POS export
+async function posCsv(){
+  const {data,error}=await sb.from('menu_items').select('*').eq('available',true).order('sort').order('id');
+  if(error) return alert(error.message);
+  const names={'Shawarma':'SHAWERMA','Fresh Juice':'JUICE','Broast':'BROST','Breakfast':'MORNING'};
+  const q=s=>'"'+String(s??'').replace(/"/g,'""')+'"';
+  const clean=s=>String(s).replace(/\|/g,'/').replace(/:/g,'-').trim().toUpperCase();
+  const items=new Map();
+  for(const r of data){const k=r.category_en+'\n'+r.item_en; if(!items.has(k)) items.set(k,[]); items.get(k).push(r);}
+  const rows=[...items.values()].map(v=>{const r=v[0];
+    return [q(names[r.category_en]||r.category_en.toUpperCase()),q('POS-58-Series'),q(''),q(r.item_en.toUpperCase()),q(r.item_ar),Number(r.price),
+      q(v.length>1?v.map(x=>clean(x.variant_en)+':'+Number(x.price)).join(' | '):'')].join(',');});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([['Category,KitchenPrinter,ItemCode,NameEN,NameAR,SellPrice,Sizes',...rows].join('\n')+'\n'],{type:'text/csv;charset=utf-8'}));
+  a.download='fastline-pos-menu.csv'; document.body.append(a); a.click(); a.remove();
 }
 (async()=>{
   const {data,error}=await sb.from('menu_items').select('*').eq('available',true).order('sort').order('id');
