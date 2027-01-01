@@ -1,0 +1,44 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Menu | مطاعم الخط السريع</title>
+<meta property="og:title" content="Fast Line Fast Food Menu | قائمة الطعام"><meta property="og:image" content="https://sam7862002-svg.github.io/menu/og.png">
+<style>*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{margin:0;font-family:sans-serif;background:#fff7ed;color:#222}
+header{background:#14532d;color:#fff;text-align:center;padding:14px}header h1{margin:0;font-size:22px}
+h2{background:#ea580c;color:#fff;margin:14px 8px 8px;padding:8px 14px;border-radius:10px;font-size:18px;break-after:avoid;display:flex;justify-content:space-between}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:8px;padding:0 8px}
+.c{background:#fff;border:1px solid #fed7aa;border-radius:12px;padding:8px;text-align:center;break-inside:avoid}.c img{width:100%;border-radius:8px}.em{font-size:34px}
+.c small{display:block;color:#666}.v{display:flex;justify-content:space-between;border-top:1px dashed #ddd;padding-top:3px;margin-top:3px;font-size:13px}.v b{color:#14532d;white-space:nowrap}
+.bar{display:flex;gap:8px;padding:10px;justify-content:center}.bar a,.bar button{border:0;border-radius:24px;padding:11px 20px;font-weight:700;font-size:15px;background:#14532d;color:#fff;text-decoration:none}
+@media print{.bar{display:none}@page{size:A4;margin:8mm}.g{grid-template-columns:repeat(4,1fr)}.c img{max-height:60mm;object-fit:contain}}</style></head><body>
+<header><h1>مطاعم الخط السريع</h1><div>Fast Line Fast Food · 0507807891</div><div>حي أبرق الرغامة، جدة · مفتوح ٢٤ ساعة</div></header>
+<div class="bar"><a href="./">🛒 اطلب | Order</a><button onclick="print()">📄 PDF</button><button onclick="csv()">⬇️ Excel/CSV</button></div>
+<main id="m">...</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const sb=supabase.createClient('https://qkjcviszzdptssvpguwc.supabase.co','sb_publishable_J0Z4b7NoP3VuDKdbC0WeIg_OQAlpnLQ');
+const e=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+// every item and size, for importing into a POS
+async function csv(){
+  const {data,error}=await sb.from('menu_items').select('*').order('sort').order('id');
+  if(error) return alert(error.message);
+  const head=['Category EN','Category AR','Item EN','Item AR','Size EN','Size AR','Price SAR','Available','Image URL'];
+  const rows=data.map(r=>[r.category_en,r.category_ar,r.item_en,r.item_ar,r.variant_en,r.variant_ar,r.price,r.available?'Yes':'No',r.image||'']);
+  const text='\ufeff'+[head,...rows].map(l=>l.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([text],{type:'text/csv;charset=utf-8'}));
+  a.download='fastline-menu.csv'; document.body.append(a); a.click(); a.remove();
+}
+(async()=>{
+  const {data,error}=await sb.from('menu_items').select('*').eq('available',true).order('sort').order('id');
+  if(error){document.getElementById('m').textContent='تعذر تحميل القائمة | Could not load the menu';return;}
+  const cats=new Map();
+  for(const r of data){
+    if(!cats.has(r.category_en)) cats.set(r.category_en,{ar:r.category_ar,items:new Map()});
+    const it=cats.get(r.category_en).items;
+    if(!it.has(r.item_en)) it.set(r.item_en,{...r,v:[]});
+    it.get(r.item_en).v.push(r);
+  }
+  document.getElementById('m').innerHTML=[...cats].map(([en,c])=>`<h2><span>${e(c.ar)}</span><span dir="ltr">${e(en)}</span></h2><div class="g">`+
+    [...c.items.values()].map(i=>`<div class="c">${i.image?`<img src="${e(i.image)}" alt="">`:`<div class="em">${e(i.emoji)}</div>`}<b>${e(i.item_ar)}</b><small dir="ltr">${e(i.item_en)}</small>
+    ${i.v.map(v=>`<div class="v"><span>${e(v.variant_ar)}</span><b dir="ltr">SAR ${Number(v.price)}</b></div>`).join('')}</div>`).join('')+'</div>').join('');
+})();
+</script></body></html>
